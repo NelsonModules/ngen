@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.addbuiltin</keyword>
+  <short_description>Ajouter des builtins à un module builtin existant en préservant les actuels.</short_description>
+  <syntax>
+    <syntax_item>ngen.addbuiltin(MODULEDIR, FUNCTIONS)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>Un module builtin existant (une disposition de module avec builtin/cpp et builtin/include). Un répertoire qui n&apos;est pas un module builtin lève ngen:notABuiltinModule.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>FUNCTIONS</param_name>
+      <param_description>La ou les nouvelles fonctions à ajouter. Accepte les mêmes formes tableau de structures, fichier .json ou répertoire de .json que ngen.gateway. Un nom en conflit avec un builtin existant lève ngen:builtinAlreadyExists.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>aucun</param_name>
+      <param_description>ngen.addbuiltin écrit les sources d&apos;encapsulation et régénère Gateway.cpp ; il ne retourne rien.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.addbuiltin</b> ajoute un ou plusieurs builtins à un module builtin existant. Pour chaque nouvelle fonction, il émet ses fichiers d&apos;encapsulation .cpp et .hpp, puis régénère builtin/cpp/Gateway.cpp pour l&apos;union des builtins déjà présents dans le module et des nouveaux, afin de préserver les builtins précédemment générés.</p>
+    <p>L&apos;ensemble existant (et le nom du gateway et du module) est découvert en analysant builtin/include/*Builtin.hpp et le Gateway.cpp actuel ; le nom du module se rabat sur module.json lorsqu&apos;aucun Gateway.cpp n&apos;est encore présent.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Créer un module builtin, ajouter un builtin et afficher le Gateway.cpp régénéré.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_addbuiltin_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest, 'Kind', 'builtin');
+F = struct();
+F.NELSON_NAME = 'mymod_neg';
+F.NELSON_NAMESPACE = 'Mymod';
+F.MODULE_NAME = 'mymod';
+F.SYMBOL = 'neg';
+F.LANGUAGE = 'c';
+F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'A'; F.VARIABLES(1).TYPE = 'int32'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'OUTPUT'; F.VARIABLES(2).TYPE = 'int32'; F.VARIABLES(2).MODE = 'output';
+ngen.addbuiltin(created, F);
+disp(fileread([created, '/builtin/cpp/Gateway.cpp']));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addmacro">ngen.addmacro</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

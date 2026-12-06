@@ -1,0 +1,70 @@
+# =============================================================================
+# Build script for the @NGEN_NAME@ nflow block plugin (shared library).
+#
+# Parameterized by NELSON_ROOT: the path to a Nelson tree/install that provides
+#   - modules/nflow_blocks/src/include  (BlockPlugin.h, SimEngineTypes.hpp)
+#   - modules/commons/src/include       (nlohmann/json.hpp)
+#   - bin/x64/libnlsNflow_blocks.<lib|so|dylib>
+#
+#   cmake -S . -B build -DNELSON_ROOT=/path/to/nelson
+#   cmake --build build --config Release
+#   cmake --install build
+#
+# ngen does NOT compile the plugin; it only scaffolds this tree.
+# =============================================================================
+cmake_minimum_required(VERSION 3.16)
+project(@NGEN_NAME@ VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(NOT DEFINED NELSON_ROOT)
+    # Fallback: assume this plugin lives inside a Nelson module tree; adapt as needed.
+    get_filename_component(NELSON_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+    message(STATUS "NELSON_ROOT not set; guessed: ${NELSON_ROOT}")
+endif()
+
+set(NFLOW_BLOCKS_INCLUDE "${NELSON_ROOT}/modules/nflow_blocks/src/include")
+set(NELSON_COMMONS_INCLUDE "${NELSON_ROOT}/modules/commons/src/include") # nlohmann/json.hpp
+set(NELSON_LIB_DIR "${NELSON_ROOT}/bin/x64")   # adjust for your platform/build
+
+# ---------------------------------------------------------------------------
+# Plugin target
+# ---------------------------------------------------------------------------
+add_library(@NGEN_NAME@ SHARED
+    @NGEN_NAME@.cpp
+)
+
+target_include_directories(@NGEN_NAME@
+    PRIVATE
+        "${NFLOW_BLOCKS_INCLUDE}"
+        "${NELSON_COMMONS_INCLUDE}"
+)
+
+# The SimCtx helpers (getInput, setOutput, updated, param, ...) are compiled
+# into the nlsNflow_blocks shared library; link against its import library.
+if(WIN32)
+    set(_nls_lib "${NELSON_LIB_DIR}/libnlsNflow_blocks.lib")
+elseif(APPLE)
+    set(_nls_lib "${NELSON_LIB_DIR}/libnlsNflow_blocks.dylib")
+else()
+    set(_nls_lib "${NELSON_LIB_DIR}/libnlsNflow_blocks.so")
+endif()
+
+if(EXISTS "${_nls_lib}")
+    target_link_libraries(@NGEN_NAME@ PRIVATE "${_nls_lib}")
+else()
+    message(WARNING
+        "libnlsNflow_blocks not found at '${_nls_lib}'.\n"
+        "Set NELSON_ROOT (or NELSON_LIB_DIR) to a built Nelson tree, then re-run cmake.")
+endif()
+
+# Strip the default 'lib' prefix so the filename matches the "native" field in
+# library.json (@NGEN_NAME@.dll / @NGEN_NAME@.so / @NGEN_NAME@.dylib).
+set_target_properties(@NGEN_NAME@ PROPERTIES PREFIX "")
+
+# Copy the built library next to library.json so a plugin scan dir finds it.
+install(TARGETS @NGEN_NAME@
+    LIBRARY DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}"
+    RUNTIME DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}"
+)

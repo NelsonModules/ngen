@@ -1,0 +1,6 @@
+# @NGEN_NAME@ native sources
+
+This directory holds the hand-written native (C/C++) implementation for the
+`@NGEN_NAME@` module - the code the generated builtins call into. Files placed
+here (`*.cpp`, `*.c`) are compiled together with the generated `builtin/cpp`
+wrappers by `builder.m` into the module's `libnls<Name>_builtin` library.

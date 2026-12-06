@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.addmacro</keyword>
+  <short_description>Ajouter un squelette de fonction .m à un module existant.</short_description>
+  <syntax>
+    <syntax_item>created = ngen.addmacro(MODULEDIR, FUNCNAME)</syntax_item>
+    <syntax_item>created = ngen.addmacro(MODULEDIR, FUNCNAME, 'Arguments', SPEC)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>Un répertoire existant contenant un sous-répertoire functions/ (un module généré).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>FUNCNAME</param_name>
+      <param_description>Un identifiant valide qui ne doit pas déjà exister comme fonction du module (sinon ngen:targetAlreadyExists).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Arguments'</param_name>
+      <param_description>Optionnel (défaut []). Un tableau de structures, une entrée par paramètre d&apos;entrée, qui fait ouvrir le squelette généré par un bloc de validation arguments ... end. Chaque entrée a un NAME requis et des champs optionnels SIZE (un texte '(m,n)' ou un vecteur numérique [m n]), TYPE (un nom de classe Nelson), VALIDATORS (un nom de validateur ou un cellstr) et DEFAULT (une expression texte qui rend le paramètre optionnel). Un champ logique optionnel NAMEVALUE marque une entrée comme option nom-valeur : elle devient une ligne 'opts.NAME' du bloc arguments collectée dans un paramètre final 'opts', et chaque option nom-valeur doit suivre toutes les entrées positionnelles. Sans 'Arguments', le squelette prend varargin. Une spécification mal formée lève ngen:invalidArguments.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>created</param_name>
+      <param_description>Le chemin du fichier .m créé. Sortie optionnelle.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.addmacro</b> ajoute un nouveau squelette de fonction .m nommé FUNCNAME à un module généré existant.</p>
+    <p>Le fichier est écrit sous le répertoire functions/ du module, en respectant la disposition en paquet : lorsque le module utilise un unique paquet functions/+PKG (un paquet nommé d&apos;après le module est préféré), la fonction rejoint ce paquet ; sinon elle est écrite à plat sous functions/.</p>
+    <p>Par défaut le squelette prend varargin et renvoie une valeur vide. Avec l&apos;option 'Arguments', le squelette prend à la place les paramètres nommés et ouvre par un bloc arguments ... end généré à partir de la spécification (SIZE / TYPE / validateurs / valeur par défaut lorsqu&apos;ils sont connus), tout en restant un squelette TODO exécutable. Dès qu&apos;un paramètre porte un DEFAULT, tous les paramètres suivants doivent aussi en porter un (règle du bloc arguments pour les entrées positionnelles optionnelles). Définir NAMEVALUE sur une entrée en fait une option nom-valeur écrite 'opts.NAME' et collectée dans un paramètre final 'opts' de la fonction ; une entrée positionnelle ne peut pas suivre une entrée nom-valeur.</p>
+    <p>Un MODULEDIR sans répertoire functions/ lève ngen:notAModule.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Créer un module, puis lui ajouter une nouvelle fonction.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_addmacro_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+added = ngen.addmacro(created, 'do_something');
+disp(added);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Ajouter une fonction typée dont les entrées sont validées par un bloc arguments généré (option 'Arguments').</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_addmacro_args_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest, 'Kind', 'macro');
+A = struct('NAME', {}, 'SIZE', {}, 'TYPE', {}, 'VALIDATORS', {}, 'DEFAULT', {});
+A(1) = struct('NAME', 'x',    'SIZE', [1 1], 'TYPE', 'double', 'VALIDATORS', {{'mustBePositive'}}, 'DEFAULT', []);
+A(2) = struct('NAME', 'name', 'SIZE', [],    'TYPE', 'char',   'VALIDATORS', {{}},                 'DEFAULT', '''hi''');
+added = ngen.addmacro(created, 'typed_fun', 'Arguments', A);
+disp(fileread(added));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addbuiltin">ngen.addbuiltin</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.rename">ngen.rename</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

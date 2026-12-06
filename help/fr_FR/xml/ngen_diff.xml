@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.diff</keyword>
+  <short_description>Previsualiser ce qu'une regeneration modifierait dans un module.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.diff(MODULEDIR)</syntax_item>
+    <syntax_item>ngen.diff(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>une chaine de caracteres : le chemin d'un repertoire de module existant.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>une structure avec les champs path, clean (vrai lorsque rien ne changerait), changed (une liste des chemins d'artefacts modifies, relatifs a MODULEDIR) et files (un tableau de structures avec name, status et diff).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.diff</b> est une previsualisation de regeneration en lecture seule. Il re-derive les artefacts de passerelle generes du module a partir des builtins presents sur le disque et les compare aux fichiers presents sans rien ecrire : il montre donc ce qu'une regeneration modifierait. C'est le complement en lecture seule des options <b>DryRun</b> / <b>Force</b>.</p>
+    <p>Seuls les artefacts que ngen peut re-deriver sans perte a partir de l'etat du module sont compares : <b>Gateway.cpp</b> (la table des builtins) et chaque en-tete de declaration <b>&lt;name&gt;Builtin.hpp</b> (reconstruit a partir de l'ensemble de builtins decouverts). Les corps <b>&lt;name&gt;Builtin.cpp</b> ne sont pas previsualises, car leurs informations de type d'origine ne sont pas recuperables a partir des seules sources generees. Un module macro (sans builtin) n'a rien a regenerer et produit un diff vide.</p>
+    <p>Lorsqu'aucune sortie n'est demandee, un resume lisible des artefacts modifies et de leurs diffs au format unifie est affiche.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Previsualiser la regeneration d'un module builtin.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[b = ngen.module('mybi', tempdir(), 'Kind', 'builtin');
+F.NELSON_NAME = 'mybi_add'; F.NELSON_NAMESPACE = 'Mybi'; F.MODULE_NAME = 'mybi';
+F.SYMBOL = 'c_add'; F.LANGUAGE = 'c'; F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'A'; F.VARIABLES(1).TYPE = 'integer'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'R'; F.VARIABLES(2).TYPE = 'integer'; F.VARIABLES(2).MODE = 'output';
+ngen.gateway(F, b);
+ngen.diff(b)     % aucune modification : les artefacts generes sont a jour]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.status">ngen.status</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

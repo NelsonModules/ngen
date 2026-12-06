@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.fromheader</keyword>
+  <short_description>Générer un tableau provisoire de descripteurs de fonctions depuis un en-tête C.</short_description>
+  <syntax>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Module', NAME)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Namespace', NAME)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Include', PATTERN, 'Exclude', PATTERN)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'StripPrefix', PREFIX)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Typemap', MAP)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Directives', DIRECTIVES)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Backend', 'python')</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Backend', 'auto', 'AutoInstall', false)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Output', 'draft.json')</syntax_item>
+    <syntax_item>[descriptors, report] = ngen.fromheader(HEADERPATH)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>Un unique fichier d&apos;en-tête C, un cellstr / tableau de chaînes de fichiers d&apos;en-tête, ou un répertoire (chaque <b>*.h</b> est analysé). Les descripteurs de tous les en-têtes sont concaténés.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Module'</param_name>
+      <param_description>Chaîne. MODULE_NAME pour chaque fonction (par défaut : dérivé du nom de base de l&apos;en-tête ou du nom du répertoire).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Chaîne. NELSON_NAMESPACE pour chaque fonction (par défaut : '').</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Language'</param_name>
+      <param_description>Chaîne. 'c' (par défaut et, pour l&apos;instant, seule valeur prise en charge).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Include'</param_name>
+      <param_description>Chaîne. Une expression régulière ; seules les fonctions dont le nom C correspond sont liées (par défaut : toutes).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Exclude'</param_name>
+      <param_description>Chaîne. Une expression régulière ; les fonctions dont le nom C correspond sont ignorées. Les prototypes ignorés sont omis et comptés dans report.skipped.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'StripPrefix'</param_name>
+      <param_description>Chaîne. Lorsqu&apos;il est défini (par ex. 'mylib_'), NELSON_NAME retire ce préfixe de tête tandis que SYMBOL conserve le nom C complet. Par défaut : NELSON_NAME == SYMBOL.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Typemap'</param_name>
+      <param_description>Un registre utilisateur nom-de-type vers TYPE ngen : une structure, ou un chemin vers un objet JSON. Chaque clé est une graphie de type de base C (un alias de bibliothèque comme <b>real_t</b>, un type plateforme comme <b>size_t</b>, ou un nom de struct/opaque) et chaque valeur est un TYPE ngen (<b>double</b>, <b>int64</b>, <b>double_array</b>, ...) ou un marqueur <b>opaque</b> / <b>skip</b> (un type sans liaison ngen, la fonction concernée est alors mise en stub avec une raison explicite). Priorité : typemap utilisateur &gt; typedef résolu &gt; table intégrée. Un typemap associe un nom de type à un TYPE ngen, pas du code de marshalling arbitraire.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Directives'</param_name>
+      <param_description>L&apos;équivalent du <b>.i</b> de SWIG : un jeu de directives déclaratif (une structure, ou un chemin vers un objet JSON) qui résout les ambiguïtés du BROUILLON de façon reproductible, au lieu de modifier à la main le C++ généré. Blocs optionnels : <b>rename</b> (nom de fonction C vers NELSON_NAME, plus spécifique que StripPrefix), <b>ignore</b> (liste de noms de fonctions C à ignorer, complète Exclude), <b>mode</b> (surcharge du MODE d&apos;un paramètre, par ex. <b>{"func":{"y":"output"}}</b>, efface le TODO de MODE), <b>dimensions</b> (lie les dimensions d&apos;un tableau, <b>{"func":{"y":{"m":1,"n":"n"}}}</b> ou la forme N-D <b>{"y":{"dimensions":[1,"n","k"]}}</b>, efface le TODO de dimension), <b>typemap</b> (les mêmes surcharges que 'Typemap' en ligne), <b>calling</b> ('byref'/'byval' par fonction), et les surcharges globales <b>namespace</b> / <b>module</b>. Ordre d&apos;application : analyse, puis typemap/typedef, puis directives (rename/ignore/mode/dimensions/calling). Une directive référençant une fonction ou un paramètre inconnu est un avertissement du rapport, pas une erreur bloquante, afin que le fichier évolue avec l&apos;en-tête.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Backend'</param_name>
+      <param_description>Chaîne. Le moteur d&apos;analyse C. <b>'m'</b> (par défaut) est l&apos;analyseur de prototypes purement Nelson : sans dépendance, sans chaîne de compilation.<b>'python'</b> force le moteur d&apos;analyse haute fidélité optionnel construit sur l&apos;analyseur C <b>pycparser</b> (typedefs, structs, pointeurs de fonction et niveaux const / pointeur exacts qu&apos;un analyseur par expressions régulières ne peut pas atteindre) ; un préflight provisionne automatiquement Python et pycparser. <b>'auto'</b> utilise le moteur python lorsque le préflight réussit, sinon il se rabat sur l&apos;analyseur .m. Dans tous les cas, si la chaîne Python est indisponible ou si pycparser ne peut pas analyser l&apos;en-tête, l&apos;analyseur .m est utilisé et la raison est signalée (report.backend et report.backendMessages). Le moteur python garde ngen purement Nelson : il ne fait qu&apos;orchestrer Python via <b>python_engine</b> et relire du JSON, et ses données structurées passent par la même table de TYPE, le même typemap, les mêmes typedef, dimensions, Doxygen et directives que l&apos;analyseur .m.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'AutoInstall'</param_name>
+      <param_description>Logique (par défaut true). Autorise le préflight à exécuter <b>pip install pycparser</b> dans l&apos;interpréteur Python configuré lorsque le paquet est absent. Mettre false pour interdire cet effet de bord : un pycparser manquant se rabat alors sur l&apos;analyseur .m avec un message signalé.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'InferDimensions'</param_name>
+      <param_description>Logique (défaut false). Lie l&apos;idiome pointeur+longueur (un paramètre tableau const immédiatement suivi d&apos;un scalaire de taille, par exemple f(const double* x, int n)) comme dimension INFÉRÉE : le paramètre de longueur devient une variable locale générée (le nombre d&apos;éléments du tableau compagnon, via un lien COUNTOF) au lieu d&apos;une entrée Nelson séparée, de sorte que le builtin ne prend que le vecteur et perd une entrée. Seul le motif non ambigu tableau const adjacent + scalaire de taille (une longueur 1-D à partir d'un seul tableau compagnon) est inféré ; sinon le lien DRAFT (DIMENSION_N réglé sur le paramètre de taille, qui reste une entrée) est conservé.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Output'</param_name>
+      <param_description>Chaîne. Lorsqu&apos;elle est donnée, écrit aussi le brouillon dans ce chemin .json et un fichier compagnon &lt;basename&gt;.todo.md listant chaque TODO et chaque prototype mis en attente.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>descriptors</param_name>
+      <param_description>Un tableau de structures FUNCTIONS PROVISOIRE, un élément par prototype analysé.</param_description>
+    </param_output_item>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>Structure optionnelle avec descriptorCount, stubs (un tableau de structures SIGNATURE et REASON), warnings (un résumé cellstr) et un bilan de confiance : functionCount, cleanCount (0 TODO), needsReviewCount (&gt;= 1 TODO), stubCount, skipped (omis par Include / Exclude / ignore) et todoCounts (NELSON_NAME / TODO_COUNT par fonction). Elle porte aussi backend (l&apos;analyseur réellement utilisé, 'm' ou 'python') et backendMessages (un résumé cellstr de chaque étape du préflight). Le moteur python capture en plus structs et enums (les déclarations de struct / union et d&apos;enum trouvées dans l&apos;en-tête) pour la future génération de code de structs et de handles opaques. Lorsqu&apos;un jeu de directives est fourni, elle porte aussi une structure directives : resolvedTodoCount, remainingTodoCount, modeOverrides, dimensionOverrides, callingOverrides et ses propres warnings (références inconnues).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.fromheader</b> lit un en-tête C avec un analyseur de prototypes léger, purement Nelson (sans dépendance externe, sans chaîne de compilation), et fait correspondre chaque prototype de fonction C au vocabulaire des descripteurs ngen.</p>
+    <p>Le résultat est un BROUILLON. Un en-tête C n&apos;encode pas l&apos;intention entrée/sortie (un argument double* peut être une entrée, une sortie ou en entrée-sortie) ni les dimensions des tableaux ; chaque descripteur porte donc un canal TODO. Confirmez chaque MODE et DIMENSION_* avant de fournir le descripteur à ngen.gateway.</p>
+    <p><b>Commentaires Doxygen.</b> Un commentaire de documentation (<b>/** */</b>, <b>/*! */</b> ou une suite de lignes <b>///</b> / <b>//!</b>) précédant immédiatement un prototype est analysé. <b>@param[in]</b>, <b>@param[out]</b> et <b>@param[in,out]</b> (aussi <b>\param</b>) fixent le MODE de la VARIABLE de façon sûre, remplaçant l&apos;heuristique de pointeur sans TODO ; les descriptions <b>@brief</b>, <b>@param</b> et <b>@return</b> sont capturées dans les champs DESCRIPTION des VARIABLES et DESCRIPTION / RETURN_DESCRIPTION de la fonction. Un prototype entièrement documenté est produit PROPRE (sans bannière ni TODO). Avec l&apos;option 'EmitHelp' de ngen.gateway, ces descriptions remplissent la page d&apos;aide générée à la place des espaces réservés.</p>
+    <p><b>Analyse des types.</b> Les alias typedef simples (<b>typedef &lt;base&gt; &lt;name&gt;;</b>, y compris les chaînes) sont résolus avant la correspondance ; un paramètre tableau adjacent à un scalaire de taille/dimension (n, m, len, size, lda, ...) reçoit une DIMENSION PROVISOIRE liée à ce scalaire ; et une constante entière <b>#define</b> de type objet remplit une taille de tableau fixe (<b>double buf[NDIM]</b>).</p>
+    <p><b>Handles opaques.</b> Une structure incomplète (déclarée en avant) utilisée via un pointeur (le motif de handle <b>typedef struct Ctx Ctx;</b>, une déclaration avant <b>struct Ctx;</b>, ou <b>void*</b>) se lie via le TYPE handle opaque (un scalaire uint64 contenant la valeur du pointeur ; voir ngen.gateway). Une API C create / use / free (<b>Ctx* ctx_new(int); int ctx_next(Ctx*); void ctx_free(Ctx*);</b>) se lie donc sans stub ni enveloppe écrite à la main. Un <b>'Typemap'</b> utilisateur peut aussi marquer un nom de type <b>'opaque'</b> pour forcer ce comportement.</p>
+    <p><b>Enregistrements transparents.</b> Une struct ou une union C définie utilisée via <b>const Config*</b> / <b>Config*</b> / par valeur / retournée par valeur se lie via le TYPE <b>struct</b>, marshallée champ par champ vers et depuis une structure scalaire Nelson (voir ngen.gateway). Cela nécessite la déclaration de l&apos;enregistrement, que le <b>moteur python</b> capture dans report.structs ; utilisez donc <b>'Backend', 'python'</b> (ou <b>'auto'</b>) : un <b>const Config*</b> devient une structure d&apos;entrée, un <b>Config*</b> non-<b>const</b> passe par défaut en in_out (à confirmer avec une directive mode), et un enregistrement par valeur ou retourné devient une structure de sortie. Les champs scalaires, les champs tableau scalaire de taille fixe (<b>double v[3]</b>) et les champs enregistrement imbriqué (un champ dont le type est une autre struct/union définie) sont liés ; les enregistrements imbriqués le sont récursivement, et une union est liée avec ses membres exposés (avec la mise en garde du stockage partagé, voir ngen.gateway). Un enregistrement comportant un champ pointeur, champ de bits, tableau flexible, tableau d&apos;enregistrements ou tableau multidimensionnel reste un stub avec la raison. Un enregistrement passé par valeur dont la déclaration n&apos;est pas capturée (moteur .m) reste aussi un stub.</p>
+    <p>Les prototypes hors cible (pointeurs de fonction, fonctions variadiques, T**, typedefs complexes, et enregistrements à champ non liable) ne sont jamais supprimés en silence : chacun est signalé comme un stub portant la signature brute et la raison (un stub de paramètre pointeur de fonction nomme le paramètre en cause).</p>
+    <p><b>Analyse haute fidélité avec le moteur Python optionnel.</b> L&apos;analyseur <b>'m'</b> par défaut est une façade légère par expressions régulières ; il ne distingue pas toujours un pointeur constant vers des données modifiables (<b>double * const x</b>, en entrée-sortie) d&apos;un pointeur vers des données constantes (<b>const double * x</b>, en entrée), ni ne classe entièrement les pointeurs de fonction cachés derrière un typedef. Le mode optionnel <b>'Backend', 'python'</b> analyse plutôt l&apos;en-tête avec l&apos;analyseur C <b>pycparser</b>, de sorte que la distinction const-du-pointé / const-du-pointeur, le niveau d&apos;indirection précis, le type de base résolu par typedef et la classification des pointeurs de fonction sont tous exacts. ngen reste purement Nelson : il ne fait qu&apos;orchestrer Python via <b>python_engine</b> et relire du JSON ; le résultat structuré est ensuite reconstruit en un prototype normalisé sans ambiguïté et passé par la même table de TYPE, typemap, typedef, liaison de dimensions, fusion Doxygen, inférence de MODE et directives que l&apos;analyseur .m, de sorte que les deux moteurs partagent un unique contrat en aval. Un préflight obligatoire vérifie python_engine, un Python configuré (&gt;= 3.10) et un pycparser importable, l&apos;installant à la demande (sauf si 'AutoInstall' vaut false) ; chaque étape est signalée dans report.backendMessages, et tout échec se rabat sur l&apos;analyseur .m. Utilisez <b>'Backend', 'auto'</b> pour n&apos;activer le moteur que lorsque la chaîne est disponible. Les descripteurs obtenus alimentent le même ngen.gateway, qui génère aussi l'aide et les tests Nelson.</p>
+    <p><b>Affiner une liaison : typemaps et directives.</b> Le registre <b>'Typemap'</b> associe un nom de type de bibliothèque à un TYPE ngen (ou le marqueur de handle <b>'opaque'</b>, ou l&apos;exclusion <b>'skip'</b>) afin qu&apos;un alias inconnu se lie comme prévu. Le jeu <b>'Directives'</b> (l'équivalent du <b>.i</b> de SWIG) résout les ambiguïtés du BROUILLON de façon déclarative (rename, ignore, mode, dimensions, typemap, calling, namespace/module) au lieu de modifier à la main le C++ généré. Le flux reproductible : exécuter ngen.fromheader une fois pour le brouillon et sa liste de TODO, écrire un petit fichier de directives résolvant chaque TODO, puis relancer pour obtenir des descripteurs PROPRES (0 TODO) prêts pour ngen.gateway. Comme une référence inconnue est un avertissement du rapport (et non une erreur), le fichier de directives peut évoluer avec l&apos;en-tête.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Produire un descripteur depuis un en-tête C d&apos;une seule ligne.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_hdr_', createGUID(), '.h'];
+filewrite(hdr, 'double add(double a, double b);');
+descriptors = ngen.fromheader(hdr, 'Module', 'mylib', 'Namespace', 'Mylib');
+descriptors(1)
+delete(hdr);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Un en-tête documenté produit un descripteur PROPRE : MODE depuis @param[in], descriptions capturées, et StripPrefix sur NELSON_NAME.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_doc_', createGUID(), '.h'];
+lines = {'/**'; ' * @brief Add two integers.'; ' * @param[in] a first addend'; ...
+         ' * @param[in] b second addend'; ' * @return the sum a + b'; ' */'; ...
+         'int mylib_add(int a, int b);'};
+filewrite(hdr, lines);
+[D, report] = ngen.fromheader(hdr, 'Module', 'mylib', 'StripPrefix', 'mylib_');
+report.cleanCount
+D(1).NELSON_NAME
+D(1).SYMBOL
+D(1).VARIABLES(1).DESCRIPTION
+delete(hdr);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Affiner un brouillon avec un fichier de directives (le flux .i de SWIG) : un typemap résout un alias de bibliothèque, et mode/dimensions transforment un 'double* out' ambigu en une sortie propre.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_dir_', createGUID(), '.h'];
+filewrite(hdr, {'void widget_add(double a, double b, double* out);'; ...
+                'void widget_scale(real_t* x, int n, real_t factor);'});
+dv = struct();
+dv.typemap = struct('real_t', 'double');
+dv.rename = struct('widget_add', 'wadd');
+dv.mode = struct('widget_add', struct('out', 'output'), ...
+                 'widget_scale', struct('x', 'in_out', 'n', 'input'));
+dv.dimensions = struct('widget_add', struct('out', struct('m', 1, 'n', 1)), ...
+                       'widget_scale', struct('x', struct('m', 1, 'n', 'n')));
+[D, report] = ngen.fromheader(hdr, 'Module', 'widgets', 'Directives', dv);
+report.directives.remainingTodoCount    % 0 : l'en-tête dirige est PROPRE
+D(1).NELSON_NAME                         % 'wadd'
+delete(hdr);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Analyse haute fidélité avec le moteur Python optionnel. Avec 'Backend', 'auto' l&apos;exemple s&apos;exécute avec ou sans Python (repli sur l&apos;analyseur .m) ; report.backend indique quel analyseur a été utilisé.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_py_', createGUID(), '.h'];
+filewrite(hdr, {'typedef struct Point { int x; int y; } Point;'; ...
+                'void ptlib_scale(double * const x, int n);'; ...
+                'const char* ptlib_name(void);'});
+[D, report] = ngen.fromheader(hdr, 'Module', 'ptlib', 'Backend', 'auto');
+report.backend                          % 'python' si pycparser est disponible, sinon 'm'
+D(1).VARIABLES(1).MODE                  % avec python : 'in_out' (pointeur constant, donnees modifiables)
+delete(hdr);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Commentaires Doxygen (MODE et descriptions), résolution des typedef locaux, liaison tableau-vers-taille, constantes #define, et les options Include / Exclude / StripPrefix / répertoire / cellstr.</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Registre de typemap ('Typemap') et fichier de directives de style SWIG ('Directives' : rename / ignore / mode / dimensions / typemap / calling / namespace / module) qui résolvent les ambiguïtés du brouillon de façon déclarative.</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Moteur d&apos;analyse Python haute fidélité optionnel ('Backend' m / python / auto, 'AutoInstall') construit sur pycparser, avec un préflight qui provisionne automatiquement Python et pycparser et se rabat toujours sur l&apos;analyseur .m.</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

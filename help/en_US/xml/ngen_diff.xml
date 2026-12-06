@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.diff</keyword>
+  <short_description>Preview what a regeneration would change in a module.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.diff(MODULEDIR)</syntax_item>
+    <syntax_item>ngen.diff(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>a character vector: the path of an existing module directory.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>a struct with the fields path, clean (true when nothing would change), changed (a cellstr of the changed artifact paths, relative to MODULEDIR) and files (a struct array with name, status and diff).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.diff</b> is a read-only regeneration preview. It re-derives the module's generated gateway artifacts from the builtins currently present on disk and diffs them against the on-disk files without writing anything, so it shows what a regeneration would change. It is the read-only complement of the <b>DryRun</b> / <b>Force</b> options.</p>
+    <p>Only the artifacts ngen can re-derive losslessly from the module's own state are compared: <b>Gateway.cpp</b> (the builtin table) and each <b>&lt;name&gt;Builtin.hpp</b> declaration header (recovered from the discovered builtin set). The per-builtin <b>&lt;name&gt;Builtin.cpp</b> bodies are not previewed, because their original type information is not recoverable from the generated sources alone. A macro module (no builtins) has nothing to regenerate and yields an empty diff.</p>
+    <p>When no output is requested, a readable summary of the changed artifacts and their unified-style diffs is printed instead.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Preview the regeneration of a builtin module.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[b = ngen.module('mybi', tempdir(), 'Kind', 'builtin');
+F.NELSON_NAME = 'mybi_add'; F.NELSON_NAMESPACE = 'Mybi'; F.MODULE_NAME = 'mybi';
+F.SYMBOL = 'c_add'; F.LANGUAGE = 'c'; F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'A'; F.VARIABLES(1).TYPE = 'integer'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'R'; F.VARIABLES(2).TYPE = 'integer'; F.VARIABLES(2).MODE = 'output';
+ngen.gateway(F, b);
+ngen.diff(b)     % no changes: the generated artifacts are up to date]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.status">ngen.status</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

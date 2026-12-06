@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.selftest</keyword>
+  <short_description>Run ngen's embedded examples end to end as a smoke test.</short_description>
+  <syntax>
+    <syntax_item>ngen.selftest()</syntax_item>
+    <syntax_item>report = ngen.selftest()</syntax_item>
+    <syntax_item>report = ngen.selftest('Build', tf)</syntax_item>
+    <syntax_item>report = ngen.selftest('Build', tf, 'Verbose', tf, 'KeepArtifacts', tf)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>Build</param_name>
+      <param_description>A logical (default true). When false, the examples that require a C or C++ toolchain are skipped, so the smoke test runs on a machine with no compiler.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Verbose</param_name>
+      <param_description>A logical (default false). When true, print a line per example as it runs.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>KeepArtifacts</param_name>
+      <param_description>A logical (default false). When true, keep the throwaway working directory the run uses; otherwise it is created under tempname and removed at the end.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>A struct with fields passed, failed, skipped, seconds and results (a struct array of {name, ok, skipped, message, seconds}, one entry per example).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.selftest</b> runs ngen's own embedded examples end to end and returns a pass/fail report.</p>
+    <p>The examples are discovered from the examples catalog and each is executed in an isolated workspace, so this verb drives the real generators instead of duplicating them. The examples write their temporary trees under the system temporary directory; nothing is written into the ngen installation.</p>
+    <p>When no output is requested, ngen.selftest prints the summary and raises an error if any example failed, so it can be used as a gate. When an output is requested it returns the report and never errors.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Run the smoke test without a toolchain and read the report.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[report = ngen.selftest('Build', false)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.version">ngen.version</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

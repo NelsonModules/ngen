@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.lint</keyword>
+  <short_description>Run convention checks over the sources of a generated module.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.lint(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing generated module directory whose .m, C and C++ sources are scanned.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>A struct with fields ok (logical, true when there are no errors), errors (a cellstr of convention violations) and warnings (a cellstr of non-fatal advisories).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.lint</b> runs convention checks over the source files of a generated module.</p>
+    <p>Errors: non-ASCII bytes, an unsubstituted template token, a reference to a proprietary tool name, and a .m primary function name that does not match its file name. A source file without an SPDX license header is a warning.</p>
+    <p>Use ngen.lint together with ngen.doctor: doctor checks structure and manifest, lint checks source conventions.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a module and lint its sources.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_lint_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+report = ngen.lint(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

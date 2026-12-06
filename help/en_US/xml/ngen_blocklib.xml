@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.blocklib</keyword>
+  <short_description>Scaffold an nflow block plugin library.</short_description>
+  <syntax>
+    <syntax_item>created = ngen.blocklib(NAME, DESTINATION)</syntax_item>
+    <syntax_item>created = ngen.blocklib(NAME, DESTINATION, 'Force', true)</syntax_item>
+    <syntax_item>planned = ngen.blocklib(NAME, DESTINATION, 'DryRun', true)</syntax_item>
+    <syntax_item>created = ngen.blocklib(NAME, DESTINATION, 'Blocks', SPEC)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>The library name, a valid identifier.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>An existing directory; the library DESTINATION/NAME is created inside it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logical, default false. Overwrite DESTINATION/NAME when it already exists instead of raising ngen:targetAlreadyExists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logical, default false. Write nothing; return a cellstr of the paths that would be created.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Blocks'</param_name>
+      <param_description>A multi-block specification: a struct array (one element per block) or a path to a JSON file holding an array of block specs. Each spec supports type, label, inputs, outputs, params, phases, formula and state. When omitted the library ships one sample Gain block.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'TemplateDir'</param_name>
+      <param_description>Char, default ''. A user template tree that overrides the embedded nflow template.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author'</param_name>
+      <param_description>Char, default ''. When non-empty, add an "author" field to the generated library.json.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'License'</param_name>
+      <param_description>Char, default 'LGPL-3.0-or-later'. An SPDX license identifier written to library.json and to every generated file-header SPDX line.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Description'</param_name>
+      <param_description>Char, default the template text. The library.json comment.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Version'</param_name>
+      <param_description>Char, default '1.0.0'. The library.json version.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>created</param_name>
+      <param_description>The created library path DESTINATION/NAME, or, with 'DryRun', a cellstr of the planned paths. Optional output.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.blocklib</b> scaffolds an nflow block plugin library. This is not a classic Nelson module (there is no module.json or loader.m): it is a shared-library plugin loaded at runtime by nflow through the C ABI declared in BlockPlugin.h.</p>
+    <p>With no options the library ships one sample algebraic Gain block. Pass 'Blocks' to generate several blocks; each block spec may carry a scalar formula over its inputs, parameters and the simulation dt and t, which drives the generated simulation handler and the C and Rust codegen templates.</p>
+    <p>ngen only scaffolds the tree; it does not compile the generated sources. Use ngen.build (or the generated CMakeLists.txt) to compile the plugin.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold the default single-Gain block library and validate it.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_blocklib_', createGUID()];
+mkdir(dest);
+created = ngen.blocklib('mylib', dest);
+report = ngen.doctor(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Generate a library of two formula-driven blocks from a specification.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_blocklib_multi_', createGUID()];
+mkdir(dest);
+spec(1) = struct('type', 'scale', 'label', 'Scale', 'params', struct('gain', 2), ...
+                 'phases', {{'ALGEBRAIC'}}, 'formula', 'gain * in0');
+spec(2) = struct('type', 'bias', 'label', 'Bias', 'params', struct('offset', 1), ...
+                 'phases', {{'ALGEBRAIC'}}, 'formula', 'in0 + offset');
+created = ngen.blocklib('mylib', dest, 'Blocks', spec);
+report = ngen.doctor(created);
+disp(report.ok);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.cblocks">ngen.cblocks</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.templates">ngen.templates</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

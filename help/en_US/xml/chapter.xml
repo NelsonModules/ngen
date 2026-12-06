@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <module_name>ngen</module_name>
+  <chapter>ngen</chapter>
+  <chapter_description>
+    <p>The ngen module is a code generator and module scaffolding toolkit for Nelson.</p>
+    <p>It generates the C or Fortran builtin and gateway sources that wire native functions into a Nelson builtin module. This is used for computation-intensive code and to reuse existing numerical libraries.</p>
+    <p>It also scaffolds new external and internal modules and nflow block plugin libraries from templates, builds them, and helps maintain them (add functions or builtins, rename, validate structure and conventions). ngen is a pure-Nelson module: no toolchain is needed to generate code, only to compile what was generated. It is the successor of Nelson&apos;s built-in nig (Nelson Interface Generator).</p>
+  </chapter_description>
+</xmldoc>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.module</keyword>
+  <short_description>Scaffold a new standalone Nelson module from a template.</short_description>
+  <syntax>
+    <syntax_item>created = ngen.module(NAME, DESTINATION)</syntax_item>
+    <syntax_item>created = ngen.module(NAME, DESTINATION, 'Kind', 'macro')</syntax_item>
+    <syntax_item>created = ngen.module(NAME, DESTINATION, 'Kind', 'builtin')</syntax_item>
+    <syntax_item>created = ngen.module(NAME, DESTINATION, 'Force', true)</syntax_item>
+    <syntax_item>planned = ngen.module(NAME, DESTINATION, 'DryRun', true)</syntax_item>
+    <syntax_item>created = ngen.module(NAME, DESTINATION, 'Author', A, 'License', L, 'Description', D, 'Version', V)</syntax_item>
+    <syntax_item>created = ngen.module(NAME, DESTINATION, 'I18n', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>The module name, a valid identifier ([A-Za-z_][A-Za-z0-9_]*).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>An existing directory; the module DESTINATION/NAME is created inside it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Kind'</param_name>
+      <param_description>Profile, default 'macro'. 'macro' is a pure-.m Nelson module; 'builtin' adds an empty C++ builtin layer to be filled with ngen.gateway.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logical, default false. Overwrite DESTINATION/NAME when it already exists instead of raising ngen:targetAlreadyExists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logical, default false. Write nothing; return a cellstr of the paths that would be created.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'TemplateDir'</param_name>
+      <param_description>Char, default ''. A user template tree that overrides the embedded template of the matching kind.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author'</param_name>
+      <param_description>Char, default ''. When non-empty, add an "author" field to the generated module.json.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'License'</param_name>
+      <param_description>Char, default 'LGPL-3.0-or-later'. An SPDX license identifier written to module.json and to every generated file-header SPDX line.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Description'</param_name>
+      <param_description>Char, default the template text. The module.json description.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Version'</param_name>
+      <param_description>Char, default '1.0.0'. The module.json version and the NAME_version() return value.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'I18n'</param_name>
+      <param_description>Logical, default false. When true, scaffold the module localization-ready: emit the opt-in i18nHelpers register/unregister blocks (guarded by isdir(NAME/locale)) into etc/startup.m and etc/finish.m, and seed empty locale/NAME-errors-en_US.json and locale/NAME-ui-en_US.json stubs (fill them with ngen.i18n).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>created</param_name>
+      <param_description>The created module path DESTINATION/NAME, or, with 'DryRun', a cellstr of the planned paths. Optional output.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.module</b> scaffolds a new self-contained Nelson module from an embedded template. The module includes module.json, loader.m, the etc startup and finish scripts, a functions directory, a test skeleton, help chapters and a README.</p>
+    <p>Unlike ngen.coremodule, the module produced here is external and relocatable: it resolves its own location and is not wired into the Nelson build.</p>
+    <p>The 'builtin' profile creates the empty container for a C++ builtin layer; fill it with ngen.gateway, then compile it with builder.m or ngen.build (no CMakeLists.txt is shipped: the Nelson macro dlgeneratemake generates it in build/ and dlmake compiles it). Until the gateway library is built, etc/startup.m skips addgateway with a one-line notice, so the macros, help and tests still load.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a macro module and validate its structure.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_module_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+report = ngen.doctor(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Preview the paths a builtin module would create, writing nothing.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_module_dry_', createGUID()];
+mkdir(dest);
+planned = ngen.module('mymod', dest, 'Kind', 'builtin', 'DryRun', true);
+disp(numel(planned));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a localization-ready module: the etc scripts gain the i18nHelpers register/unregister blocks and empty locale stubs are seeded (fill them with ngen.i18n).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_module_i18n_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest, 'I18n', true);
+disp(isdir([created, '/locale']));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.coremodule">ngen.coremodule</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addmacro">ngen.addmacro</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.templates">ngen.templates</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

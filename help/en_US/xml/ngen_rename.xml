@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.rename</keyword>
+  <short_description>Rename a generated module and rewrite every internal reference.</short_description>
+  <syntax>
+    <syntax_item>renamed = ngen.rename(MODULEDIR, NEWNAME)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing generated module directory.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>NEWNAME</param_name>
+      <param_description>A valid identifier. Renaming to a name whose target directory already exists raises ngen:targetAlreadyExists.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>renamed</param_name>
+      <param_description>The new module path &lt;parent&gt;/NEWNAME. Optional output.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.rename</b> moves the module directory to &lt;parent&gt;/NEWNAME and updates every internal reference so the module keeps loading under the new name.</p>
+    <p>Updated: module.json (title and matching keywords); loader.m; etc/startup.m and etc/finish.m; builder.m; the modulepath call of functions/&lt;old&gt;_version.m (the file keeps its name); and, for a builtin module, the Gateway.cpp gateway name plus the module and library naming in a hand-written CMakeLists.txt when present and the hand-maintained Windows project files. The generated builtin wrapper sources are not renamed: their names come from each builtin&apos;s own NELSON_NAME, not from the module name.</p>
+    <p>The operation is anchor-checked and idempotent; renaming to the current name is a no-op that still refreshes references.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a module, rename it and show the new path.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_rename_', createGUID()];
+mkdir(dest);
+created = ngen.module('oldname', dest);
+renamed = ngen.rename(created, 'newname');
+disp(renamed);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addmacro">ngen.addmacro</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addbuiltin">ngen.addbuiltin</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

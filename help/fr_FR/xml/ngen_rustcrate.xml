@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.rustcrate</keyword>
+  <short_description>Genere une crate Rust cdylib de stubs extern "C" correspondant a un descripteur ngen.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.rustcrate(TARGET, NAME, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.rustcrate(TARGET, NAME, DESTINATION, 'Build', true)</syntax_item>
+    <syntax_item>result = ngen.rustcrate(TARGET, NAME, DESTINATION, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>TARGET</param_name>
+      <param_description>Un chemin d'en-tete C (analyse avec ngen.fromheader, pur-.m, sans chaine d'outils) ou un tableau de structures descripteurs FUNCTIONS (comme ngen.gateway).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>Le nom de la crate (un identifiant valide).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>Un repertoire existant dans lequel le repertoire de la crate (DESTINATION/NAME) est cree.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Build</param_name>
+      <param_description>Un logique (par defaut false). Execute 'cargo build --release' quand cargo est dans le PATH ; ignore et rapporte quand cargo est absent. La generation elle-meme n'a jamais besoin de cargo.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>CrateType</param_name>
+      <param_description>Un char ou cellstr (par defaut {'cdylib','staticlib'}). Le(s) crate-type(s) de la section [lib] de Cargo.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Force / DryRun</param_name>
+      <param_description>Force (par defaut false) ecrase un repertoire de crate existant ; DryRun (par defaut false) renvoie la liste des fichiers prevus sans rien ecrire.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Module / Namespace</param_name>
+      <param_description>Transmis a ngen.fromheader pour une cible en-tete (Module vaut NAME par defaut).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Author / License / Description / Version</param_name>
+      <param_description>Metadonnees de crate ecrites dans Cargo.toml et l'en-tete du fichier.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>Une structure avec les champs : name, crate (repertoire), files (chemins crees / prevus), functions (un tableau de structures symbol / signature / supported / reason), descriptors, dryRun, cargo (logique, cargo dans le PATH), built (logique), artifact (chemins de la bibliotheque construite) et summary.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.rustcrate</b> genere une crate Rust <b>cdylib</b> / <b>staticlib</b> (un <b>Cargo.toml</b> et un <b>src/lib.rs</b>) dont les points d'entree <b>extern "C"</b> correspondent a un descripteur ngen. Pour chaque fonction liable, passee par valeur, il emet un stub</p>
+    <p><code>#[no_mangle] pub extern "C" fn &lt;symbol&gt;(&lt;params&gt;) -&gt; &lt;ret&gt; { ... }</code></p>
+    <p>avec un corps <b>unimplemented!()</b> et un TODO, de sorte que la crate compile telle quelle. Remplissez les corps, compilez avec <b>cargo build --release</b> et liez la bibliotheque produite dans un builtin Nelson via le chemin de passerelle existant LANGUAGE='rust' (<b>ngen.extension</b> / <b>ngen.gateway</b> lient un symbole Rust <b>extern "C"</b> de la meme maniere qu'un symbole C).</p>
+    <p>Les signatures prises en charge sont les signatures extern "C" scalaires et tableaux (pointeurs bruts) : scalaires numeriques reels (f32/f64, i8..i64, u8..u64), logique (bool), une entree char (*const c_char), un handle opaque (*mut c_void) et les pointeurs '_array' (*const T en entree, *mut T en sortie/in_out). Hors perimetre : structures / traits Rust, structures C transparentes, scalaires complexes et l'ABI par reference (Fortran). Une telle fonction est emise comme stub commente qui indique la raison, jamais avec une mauvaise signature.</p>
+    <p>La generation est du texte pur et n'a besoin d'aucune chaine d'outils Rust ; seule l'etape optionnelle <b>'Build'</b> a besoin de cargo.</p>
+  </description>
+  <used_function>ngen.fromheader</used_function>
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Generer une crate Rust a partir d'un en-tete C, puis la compiler (necessite cargo).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = tempdir();
+h = [dest, '/mylib.h'];
+filewrite(h, {'int add(int a, int b);', 'double scale(double x, double factor);'});
+r = ngen.rustcrate(h, 'mylib', dest, 'Build', true);
+disp(r.functions(1).signature);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

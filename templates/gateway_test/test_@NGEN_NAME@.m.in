@@ -1,0 +1,9 @@
+%=============================================================================
+% Test skeleton for @NGEN_NAME@ (module @NGEN_MODULE@), scaffolded by ngen.
+% SPDX-License-Identifier: @NGEN_LICENSE@
+%=============================================================================
+% TODO: replace the placeholder assertion below with real checks once the
+% @NGEN_NAME@ builtin is built, loaded and its signature is finalized.
+%=============================================================================
+assert_isequal(exist('@NGEN_NAME@'), 5);
+%=============================================================================

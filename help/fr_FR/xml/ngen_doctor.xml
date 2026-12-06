@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.doctor</keyword>
+  <short_description>Valider la structure et le manifeste d&apos;un module ou d&apos;une bibliothèque de blocs générés.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.doctor(MODULEDIR)</syntax_item>
+    <syntax_item>report = ngen.doctor(MODULEDIR, 'Fix', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>Un répertoire existant contenant un module généré ou une bibliothèque de blocs nflow. Le genre est détecté automatiquement : un library.json est validé contre le schéma nflow, sinon un module.json est attendu.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Fix</param_name>
+      <param_description>Un logique (faux par défaut). Lorsqu&apos;il vaut vrai, réparer ce qui peut l&apos;être sûrement pour une cible module (jamais pour une bibliothèque de blocs) avant le rapport : régénérer loader.m lorsqu&apos;il est absent ou ne référence pas le nom du module, ajouter les champs requis manquants de module.json (version à 1.0.0, title au nom du module, en créant un module.json minimal s&apos;il est absent), créer les répertoires tests/ et help/ manquants, et compléter les fichiers d&apos;hygiène manquants (LICENSE, .gitignore, .editorconfig, .nmignore, CHANGELOG.md, nelson-format.json et le flux CI .github/workflows/tests.yml) à partir des mêmes gabarits que ceux du scaffolding (en renseignant licence/auteur depuis module.json), sans écraser ceux déjà présents. Les fichiers d&apos;hygiène manquants sont signalés comme avertissements lorsqu&apos;on ne répare pas. Les sources qu&apos;il ne peut pas connaître (un Gateway.cpp, un CMakeLists.txt, functions/) ne sont jamais fabriquées et restent des erreurs à résoudre.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>Une structure avec les champs ok (logique, vrai lorsqu&apos;il n&apos;y a aucune erreur), errors (un cellstr des problèmes de structure ou de manifeste), warnings (un cellstr des avertissements non bloquants) et fixed (un cellstr des réparations effectuées, vide sauf si Fix vaut vrai).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.doctor</b> valide la structure et le manifeste d&apos;un module généré ou d&apos;une bibliothèque de blocs nflow.</p>
+    <p>Pour un module, il vérifie que module.json est un JSON valide avec les champs requis, que loader.m, etc/startup.m et etc/finish.m sont présents et référencent le nom du module, et que functions/ existe. Un module builtin nécessite aussi builtin/cpp, builtin/include, un Gateway.cpp et un CMakeLists.txt. L&apos;absence de tests/ et help/ génère des avertissements.</p>
+    <p>Pour une bibliothèque de blocs, il valide library.json contre le schéma de bibliothèque de blocs nflow (id, title, version, format, native ou builtin, et pour chaque entrée blocks[] : type, label, phases, ports).</p>
+    <p>Avec <b>'Fix'</b> vrai, les problèmes de module réparables sont corrigés avant la production du rapport et chaque réparation est listée dans le champ fixed ; cela inclut le complément des fichiers d&apos;hygiène manquants (LICENSE, .gitignore, .editorconfig, .nmignore, CHANGELOG.md, nelson-format.json et le flux CI) à partir des gabarits du scaffolding. Une seconde exécution rapporte alors les éléments corrigés comme sains.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Créer un module et valider sa structure.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_doctor_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+report = ngen.doctor(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.lint">ngen.lint</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

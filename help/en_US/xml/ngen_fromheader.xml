@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.fromheader</keyword>
+  <short_description>Generate a draft function descriptor array from a C header.</short_description>
+  <syntax>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Module', NAME)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Namespace', NAME)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Include', PATTERN, 'Exclude', PATTERN)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'StripPrefix', PREFIX)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Typemap', MAP)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Directives', DIRECTIVES)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Backend', 'python')</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Backend', 'auto', 'AutoInstall', false)</syntax_item>
+    <syntax_item>descriptors = ngen.fromheader(HEADERPATH, 'Output', 'draft.json')</syntax_item>
+    <syntax_item>[descriptors, report] = ngen.fromheader(HEADERPATH)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>A single C header file, a cellstr / string array of header files, or a directory (every <b>*.h</b> in it is parsed). The descriptors of all headers are concatenated.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Module'</param_name>
+      <param_description>Char. MODULE_NAME for every function (default: derived from the header basename or the directory name).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Char. NELSON_NAMESPACE for every function (default: '').</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Language'</param_name>
+      <param_description>Char. 'c' (default and, for now, the only supported value).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Include'</param_name>
+      <param_description>Char. A regular expression; only functions whose C name matches are bound (default: all).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Exclude'</param_name>
+      <param_description>Char. A regular expression; functions whose C name matches are skipped. Skipped prototypes are omitted and counted in report.skipped.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'StripPrefix'</param_name>
+      <param_description>Char. When set (e.g. 'mylib_'), NELSON_NAME drops this leading prefix while SYMBOL keeps the full C name. Default: NELSON_NAME == SYMBOL.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Typemap'</param_name>
+      <param_description>A user type-name to ngen TYPE registry: a struct, or a path to a JSON object. Each key is a C base-type spelling (a library alias such as <b>real_t</b>, a platform type such as <b>size_t</b>, or a struct/opaque name) and each value is an ngen TYPE (<b>double</b>, <b>int64</b>, <b>double_array</b>, ...) or a marker <b>opaque</b> / <b>skip</b> (a type with no ngen binding, so the enclosing function is stubbed with an explicit reason). Precedence: user typemap &gt; resolved typedef &gt; built-in table. A typemap maps a type name to an ngen TYPE, not arbitrary marshalling code.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Directives'</param_name>
+      <param_description>The SWIG <b>.i</b> analog: a declarative directive set (a struct, or a path to a JSON object) that resolves the DRAFT ambiguities reproducibly instead of hand-editing generated C++. Optional blocks: <b>rename</b> (C function name to NELSON_NAME, more specific than StripPrefix), <b>ignore</b> (a list of C function names to skip, complements Exclude), <b>mode</b> (per-parameter MODE override, e.g. <b>{"func":{"y":"output"}}</b>, clears the MODE TODO), <b>dimensions</b> (bind an array parameter's dims, <b>{"func":{"y":{"m":1,"n":"n"}}}</b> or the N-D <b>{"y":{"dimensions":[1,"n","k"]}}</b>, clears the dimension TODO), <b>typemap</b> (inline the same overrides as 'Typemap'), <b>calling</b> (per-function 'byref'/'byval'), and <b>namespace</b> / <b>module</b> global overrides. Apply order: parse, then typemap/typedef, then directives (rename/ignore/mode/dimensions/calling). A directive that references an unknown function or parameter is a report warning, not a hard error, so the file can evolve with the header.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Backend'</param_name>
+      <param_description>Char. The C-parsing backend. <b>'m'</b> (default) is the pure-Nelson prototype parser: no dependency, no toolchain.<b>'python'</b> forces the optional full-fidelity parsing backend built on the <b>pycparser</b> C parser (accurate typedefs, structs, function pointers, and const / pointer levels a regular-expression parser cannot match); a preflight auto-provisions Python and pycparser. <b>'auto'</b> uses the python backend when the preflight passes and otherwise falls back to the .m parser. In every case, if the Python chain is unavailable or pycparser cannot parse the header, the .m parser is used and the reason is reported (report.backend and report.backendMessages). The python backend keeps ngen pure-Nelson: it only orchestrates Python through <b>python_engine</b> and reads back JSON, and its structured data is fed through the same TYPE table, typemap, typedef, dimension, Doxygen and directive logic as the .m parser.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'AutoInstall'</param_name>
+      <param_description>Logical (default true). Allow the preflight to run <b>pip install pycparser</b> into the configured Python interpreter when the package is missing. Set false to forbid that side effect: a missing pycparser then falls back to the .m parser with a reported message.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'InferDimensions'</param_name>
+      <param_description>Logical (default false). Bind the pointer+length idiom (a const array parameter immediately followed by a size-driver scalar, e.g. f(const double* x, int n)) as an INFERRED dimension: the length parameter becomes a generated local (the companion array's element count, via a COUNTOF binding) instead of a separate Nelson input, so the builtin takes only the vector and drops one input. Only the unambiguous adjacent const-array + size-driver pattern (a 1-D length from one companion array) is inferred; otherwise the DRAFT link (DIMENSION_N set to the size parameter, which stays an input) is kept.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Output'</param_name>
+      <param_description>Char. When given, also write the draft to this .json path and a companion &lt;basename&gt;.todo.md listing every TODO and every stubbed prototype.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>descriptors</param_name>
+      <param_description>A DRAFT FUNCTIONS descriptor struct array, one element per parsed prototype.</param_description>
+    </param_output_item>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>Optional struct with descriptorCount, stubs (a struct array of SIGNATURE and REASON), warnings (a cellstr summary), and a confidence summary: functionCount, cleanCount (0 TODO), needsReviewCount (&gt;= 1 TODO), stubCount, skipped (omitted by Include / Exclude / ignore) and todoCounts (per-function NELSON_NAME / TODO_COUNT). It also carries backend (the parser actually used, 'm' or 'python') and backendMessages (a cellstr trace of every preflight step). The python backend additionally captures structs and enums (the struct / union and enum declarations found in the header) for later struct and opaque-handle code generation. When a Directives set is given it also carries a directives struct: resolvedTodoCount, remainingTodoCount, modeOverrides, dimensionOverrides, callingOverrides and its own warnings (unknown-reference notes).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.fromheader</b> reads a C header with a lightweight pure-Nelson prototype parser (no external dependency, no toolchain) and maps each C function prototype onto the ngen descriptor vocabulary.</p>
+    <p>The result is a DRAFT. A C header does not encode input/output intent (a double* argument may be input, output or in-out) nor array dimensions, so every descriptor carries a TODO channel. Confirm every MODE and DIMENSION_* before feeding the descriptor to ngen.gateway.</p>
+    <p><b>Doxygen comments.</b> A doc-comment (<b>/** */</b>, <b>/*! */</b> or a run of <b>///</b> / <b>//!</b> lines) immediately preceding a prototype is parsed. <b>@param[in]</b>, <b>@param[out]</b> and <b>@param[in,out]</b> (also <b>\param</b>) set that VARIABLE's MODE with confidence, overriding the pointer heuristic with no TODO; <b>@brief</b>, <b>@param</b> and <b>@return</b> descriptions are captured onto per-VARIABLE DESCRIPTION and function-level DESCRIPTION / RETURN_DESCRIPTION fields. A fully documented prototype is emitted CLEAN (no banner, no per-VARIABLE TODO). When ngen.gateway is run with 'EmitHelp', these descriptions fill the generated per-builtin help page instead of placeholders.</p>
+    <p><b>Type analysis.</b> Simple local typedef aliases (<b>typedef &lt;base&gt; &lt;name&gt;;</b>, including chains) are resolved before mapping; an array parameter adjacent to a size/dimension scalar (n, m, len, size, lda, ...) gets a DRAFT DIMENSION linked to that scalar; and an object-like <b>#define</b> integer constant fills a fixed array extent (<b>double buf[NDIM]</b>).</p>
+    <p><b>Opaque handles.</b> An incomplete (forward-declared) struct used through a pointer (the <b>typedef struct Ctx Ctx;</b> handle pattern, a bare <b>struct Ctx;</b> forward declaration, or <b>void*</b>) binds as the opaque handle TYPE (a uint64 scalar holding the pointer value; see ngen.gateway). A create / use / free C API (<b>Ctx* ctx_new(int); int ctx_next(Ctx*); void ctx_free(Ctx*);</b>) therefore binds without a stub or a hand-written shim. A user <b>'Typemap'</b> may also mark any type name <b>'opaque'</b> to force this.</p>
+    <p><b>Transparent records.</b> A defined C struct or union used by <b>const Config*</b> / <b>Config*</b> / by value / returned by value binds as the <b>struct</b> TYPE, marshalled field-by-field to and from a Nelson scalar struct (see ngen.gateway). This needs the record declaration, which the <b>python backend</b> captures in report.structs, so use <b>'Backend', 'python'</b> (or <b>'auto'</b>): a <b>const Config*</b> becomes an input struct, a non-<b>const</b> <b>Config*</b> defaults to in_out (confirm with a Directives mode), and a by-value or returned record becomes an output struct. Scalar fields, fixed-size scalar array fields (<b>double v[3]</b>), and nested-record fields (a field whose type is another defined struct/union) are bound; nested records are bound recursively, and a union is bound with its members exposed (with the overlapping-storage caveat, see ngen.gateway). A record with a pointer, a bitfield, a flexible array, an array-of-record or a multi-dimensional array field stays a stub with the reason. A record passed by value whose declaration is not captured (the .m backend) also stays a stub.</p>
+    <p>Non-goal prototypes (function pointers, variadic functions, T**, complex typedefs, and records with a non-bindable field) are never dropped silently: each is reported as a stub carrying the raw signature and the reason (a function-pointer parameter stub names the offending parameter).</p>
+    <p><b>Full-fidelity parsing with the optional Python backend.</b> The default <b>'m'</b> parser is a lightweight regular-expression front end; it cannot always tell a const pointer to mutable data (<b>double * const x</b>, in-out) from a pointer to constant data (<b>const double * x</b>, input), nor fully classify function pointers hidden behind a typedef. The optional <b>'Backend', 'python'</b> mode parses the header with the <b>pycparser</b> C parser instead, so the pointee-const versus pointer-const distinction, the precise indirection level, the typedef-resolved base type and the function-pointer classification are all exact. ngen stays pure-Nelson: it only orchestrates Python through <b>python_engine</b> and reads back JSON; the structured result is then reconstructed into an unambiguous normalized prototype and fed through the same TYPE table, typemap, typedef, dimension linking, Doxygen merge, MODE inference and directive logic as the .m parser, so the two backends share one downstream contract. A mandatory preflight verifies python_engine, a configured Python (&gt;= 3.10) and an importable pycparser, installing pycparser on demand (unless 'AutoInstall' is false); every step is reported in report.backendMessages, and any failure falls back to the .m parser. Use <b>'Backend', 'auto'</b> to opt in only when the chain is available. The resulting descriptors feed the same ngen.gateway, which also generates Nelson help and tests.</p>
+    <p><b>Refining a binding: typemaps and directives.</b> The <b>'Typemap'</b> registry maps a library type name onto an ngen TYPE (or the <b>'opaque'</b> handle marker, or a <b>'skip'</b> opt-out) so an unknown alias binds as intended. The <b>'Directives'</b> set (the SWIG <b>.i</b> analog) resolves the DRAFT ambiguities declaratively (rename, ignore, mode, dimensions, typemap, calling, namespace/module) instead of hand-editing generated C++. The reproducible workflow: run ngen.fromheader once for the draft and its TODO list, write a small directives file resolving each TODO, and re-run to obtain CLEAN, 0-TODO descriptors ready for ngen.gateway. Because an unknown reference is a report warning (not an error), the directives file can evolve alongside the header.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Draft a descriptor from a one-line C header.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_hdr_', createGUID(), '.h'];
+filewrite(hdr, 'double add(double a, double b);');
+descriptors = ngen.fromheader(hdr, 'Module', 'mylib', 'Namespace', 'Mylib');
+descriptors(1)
+delete(hdr);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>A documented header yields a CLEAN descriptor: MODE from @param[in], captured descriptions, and StripPrefix on NELSON_NAME.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_doc_', createGUID(), '.h'];
+lines = {'/**'; ' * @brief Add two integers.'; ' * @param[in] a first addend'; ...
+         ' * @param[in] b second addend'; ' * @return the sum a + b'; ' */'; ...
+         'int mylib_add(int a, int b);'};
+filewrite(hdr, lines);
+[D, report] = ngen.fromheader(hdr, 'Module', 'mylib', 'StripPrefix', 'mylib_');
+report.cleanCount
+D(1).NELSON_NAME
+D(1).SYMBOL
+D(1).VARIABLES(1).DESCRIPTION
+delete(hdr);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Refine a draft with a directives file (the SWIG .i workflow): a typemap resolves a library alias, and mode/dimensions turn an ambiguous 'double* out' into a clean output.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_dir_', createGUID(), '.h'];
+filewrite(hdr, {'void widget_add(double a, double b, double* out);'; ...
+                'void widget_scale(real_t* x, int n, real_t factor);'});
+dv = struct();
+dv.typemap = struct('real_t', 'double');
+dv.rename = struct('widget_add', 'wadd');
+dv.mode = struct('widget_add', struct('out', 'output'), ...
+                 'widget_scale', struct('x', 'in_out', 'n', 'input'));
+dv.dimensions = struct('widget_add', struct('out', struct('m', 1, 'n', 1)), ...
+                       'widget_scale', struct('x', struct('m', 1, 'n', 'n')));
+[D, report] = ngen.fromheader(hdr, 'Module', 'widgets', 'Directives', dv);
+report.directives.remainingTodoCount    % 0: the directed header is CLEAN
+D(1).NELSON_NAME                         % 'wadd'
+delete(hdr);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Full-fidelity parsing with the optional Python backend. With 'Backend', 'auto' the example runs with or without Python (falling back to the .m parser); report.backend reports which parser was used.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_py_', createGUID(), '.h'];
+filewrite(hdr, {'typedef struct Point { int x; int y; } Point;'; ...
+                'void ptlib_scale(double * const x, int n);'; ...
+                'const char* ptlib_name(void);'});
+[D, report] = ngen.fromheader(hdr, 'Module', 'ptlib', 'Backend', 'auto');
+report.backend                          % 'python' when pycparser is available, else 'm'
+D(1).VARIABLES(1).MODE                  % with python: 'in_out' (const pointer, mutable data)
+delete(hdr);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Doxygen-aware doc-comments (MODE and descriptions), local typedef resolution, array-to-size dimension linking, #define constants, and the Include / Exclude / StripPrefix / directory / cellstr options.</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Typemap registry ('Typemap') and SWIG-style directives file ('Directives': rename / ignore / mode / dimensions / typemap / calling / namespace / module) that resolve the draft ambiguities declaratively.</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Optional full-fidelity Python parsing backend ('Backend' m / python / auto, 'AutoInstall') built on pycparser, with a preflight that auto-provisions Python and pycparser and always falls back to the .m parser.</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

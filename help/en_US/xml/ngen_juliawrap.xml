@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.juliawrap</keyword>
+  <short_description>Wrap a Julia callable as a Nelson function through julia_engine.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.juliawrap(TARGET)</syntax_item>
+    <syntax_item>result = ngen.juliawrap(TARGET, 'Name', NAME)</syntax_item>
+    <syntax_item>result = ngen.juliawrap(TARGET, 'Dest', DIR, 'Nargin', N)</syntax_item>
+    <syntax_item>result = ngen.juliawrap(TARGET, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>TARGET</param_name>
+      <param_description>A character vector naming the Julia callable as 'Module.function'. The module may be dotted (e.g. 'LinearAlgebra.norm') or 'Base' for a Base function (e.g. 'Base.sqrt'); the last segment is the function.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Name</param_name>
+      <param_description>The generated Nelson function name (char). Default: the function segment of TARGET, sanitized to a valid identifier.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Dest</param_name>
+      <param_description>An existing directory the '.m' wrapper is written in (char). Default: tempdir().</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Nargin</param_name>
+      <param_description>When a non-negative integer scalar, the wrapper validates it receives exactly that many inputs (narginchk). Default [] means variadic.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Force / DryRun</param_name>
+      <param_description>Force (default false) overwrites an existing wrapper; DryRun (default false) plans only and writes nothing.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Author / License / Description / Version</param_name>
+      <param_description>File-header metadata threaded into the generated wrapper header comment.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields: target ('Module.function'), module, function, name (the Nelson function), file (the generated '.m' path), dryRun (logical), julia (the detected julia_engine status: available / executable / version) and summary.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.juliawrap</b> generates a self-contained Nelson function that calls a Julia callable through Nelson's <b>julia_engine</b> (<b>jlrun</b> / <b>jlenv</b>). Given a <b>'Module.function'</b> target, it writes a thin <b>.m</b> wrapper that imports the module, forwards the arguments positionally and marshals the result back to a native Nelson value.</p>
+    <p>It is the Julia counterpart of <b>ngen.pywrap</b>: julia_engine exposes a callable API (jlrun / jlrunfile / jlenv) comparable to python_engine (pyrun / pyrunfile / pyenv), so the two verbs are symmetric.</p>
+    <p>The generated wrapper is independent of ngen (it embeds its own marshalling and its own <b>jlenv</b> check) and needs only a configured julia_engine at run time. The generation needs no Julia (it is pure text), so both <b>'DryRun'</b> and a normal generation run offline; the wrapper verifies jlenv at its first call and raises <b>ngen:juliaUnavailable</b> with guidance when Julia is not configured.</p>
+    <p><b>Marshalling scope (in and out):</b> real numeric scalars and vectors and char row strings. jlrun already returns a Julia scalar as a native Nelson number and a Julia String as char; a Julia array comes back as a 'jl' handle that the wrapper converts with double(). <b>Not supported</b>: keyword arguments, N-D arrays, tuples / dictionaries / named tuples and arbitrary Julia objects (returned unchanged as a 'jl' handle).</p>
+  </description>
+  <used_function>jlrun, jlenv</used_function>
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Wrap Base.sqrt and call it (requires a configured jlenv).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = tempdir();
+r = ngen.juliawrap('Base.sqrt', 'Name', 'jl_sqrt', 'Dest', dest);
+addpath(dest);
+y = jl_sqrt(16)]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Plan only (offline), without writing the wrapper or touching Julia.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[r = ngen.juliawrap('LinearAlgebra.norm', 'DryRun', true);
+disp(r.name);
+disp(r.module);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.pywrap">ngen.pywrap</link></see_also_item>
+    <see_also_item><link linkend="${julia_engine}jlrun">jlrun</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.wrap">ngen.wrap</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.version</keyword>
+  <short_description>Retourner la version de ngen, ou incrementer la version d&apos;un module.</short_description>
+  <syntax>
+    <syntax_item>v = ngen.version()</syntax_item>
+    <syntax_item>v = ngen.version(MODULEDIR)</syntax_item>
+    <syntax_item>v = ngen.version(MODULEDIR, 'bump', 'major')</syntax_item>
+    <syntax_item>v = ngen.version(MODULEDIR, 'bump', 'minor')</syntax_item>
+    <syntax_item>v = ngen.version(MODULEDIR, 'bump', 'patch')</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>optionnel : le chemin d&apos;un repertoire de module existant. Sans 'bump', la version du module.json est retournee.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'bump', COMPONENT</param_name>
+      <param_description>COMPONENT vaut 'major', 'minor' ou 'patch' : la composante semver de la version du module a incrementer.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>v</param_name>
+      <param_description>un vecteur de caracteres : la version de ngen (sans argument), la version du module (MODULEDIR seul), ou la nouvelle version du module (apres un bump).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.version</b> sans argument retourne la chaine de version de ngen.</p>
+    <p><b>ngen.version(MODULEDIR)</b> retourne la <b>version</b> du module situe dans MODULEDIR (lecture seule).</p>
+    <p><b>ngen.version(MODULEDIR, 'bump', COMPONENT)</b> lit la version du <b>module.json</b> de ce module (qui doit etre semver MAJOR.MINOR.PATCH), incremente la composante demandee (un bump <b>major</b> ou <b>minor</b> remet a zero les composantes inferieures), reecrit la nouvelle valeur dans <b>module.json</b> (en preservant le formatage), et ajoute en tete une entree datee au <b>CHANGELOG.md</b> du module (cree s&apos;il manque). Elle retourne la nouvelle chaine de version, et leve <b>ngen:invalidVersion</b> lorsque la version existante n&apos;est pas semver.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Lire la version installée de ngen.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[v = ngen.version()]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Incrementer la version patch d&apos;un module.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[m = ngen.module('mymod', tempdir());
+ngen.version(m, 'bump', 'patch')]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.templates">ngen.templates</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

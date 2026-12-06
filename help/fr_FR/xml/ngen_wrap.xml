@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.wrap</keyword>
+  <short_description>Détecter le type d'une cible, puis générer, construire et charger le module correspondant.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.wrap(TARGET)</syntax_item>
+    <syntax_item>result = ngen.wrap(TARGET, 'Name', NAME, 'Dest', DIR)</syntax_item>
+    <syntax_item>result = ngen.wrap(TARGET, 'Library', LIB, 'IncludeDir', INC)</syntax_item>
+    <syntax_item>result = ngen.wrap(TARGET, 'Build', true, 'Publish', true)</syntax_item>
+    <syntax_item>result = ngen.wrap(TARGET, 'DryRun', true)</syntax_item>
+    <syntax_item>result = ngen.wrap(TARGET, 'Detect', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>TARGET</param_name>
+      <param_description>La cible à interfacer : un en-tête C <b>.h</b>, un <b>.hpp</b>/<b>.hxx</b> (ou un <b>.h</b> déclarant des classes C++), un fichier <b>.fmu</b>, ou un répertoire en contenant un (le premier en-tête et, s'il existe, une bibliothèque voisine sont trouvés).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Name'</param_name>
+      <param_description>Chaîne. Le nom du module ; par défaut dérivé du nom de base de la cible (normalisé en identifiant valide).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Dest'</param_name>
+      <param_description>Chaîne. Un répertoire existant où le module est créé ; par défaut tempdir().</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Library' / 'IncludeDir'</param_name>
+      <param_description>Chaîne ou cellstr. La bibliothèque native à lier et le(s) répertoire(s) d'inclusion, transmis à ngen.extension / ngen.cppclass.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Chaîne, défaut ''. NELSON_NAMESPACE des builtins générés.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Language'</param_name>
+      <param_description>Chaîne, 'auto' (défaut), 'c' ou 'cpp'. Force la route d'un en-tête <b>.h</b> au lieu de l'heuristique sur le contenu.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'ObjectApi'</param_name>
+      <param_description>Logique, défaut auto. Pour un en-tête C, émet (ou supprime) la façade <b>classdef T &lt; handle</b>. En auto, elle est activée lorsqu'une API à handle create / use / free est détectée.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Blocks'</param_name>
+      <param_description>Logique, défaut false. Exécute aussi ngen.cblocks pour émettre les fonctions C scalaires en blocs nflow que l'on glisse-dépose (un greffon voisin &lt;NAME&gt;_blocks).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'SmartTests'</param_name>
+      <param_description>Logique, défaut true. Émet un test basé sur les propriétés, par builtin lié.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Build'</param_name>
+      <param_description>Logique, défaut true. Compile avec ngen.build et charge le module (addmodule) pour qu'il soit immédiatement utilisable.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'ToBlock'</param_name>
+      <param_description>Logique, défaut false. Pour une cible FMU, construit aussi le bloc nflow avec fmuToBlock.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Publish' / 'PublishDryRun'</param_name>
+      <param_description>Logique, défaut false. Empaquette le module construit en <b>.nmz</b> avec nmm et le publie dans le registre local ; 'PublishDryRun' calcule l'entrée du registre sans l'écrire. Définissez la variable d'environnement NELSON_NMM_REGISTRY avant l'appel pour cibler un registry.json précis.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force' / 'DryRun'</param_name>
+      <param_description>Logique, défaut false. 'Force' écrase Dest/Name ; 'DryRun' planifie seulement : il n'écrit rien, ne construit rien et ne touche ni à la chaîne d'outils, ni au chargeur, ni à nmm.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Detect'</param_name>
+      <param_description>Logique, défaut false. Renvoie uniquement le résultat de détection (.kind, .header, .library, .target) sans router. Cette étape n'a aucune dépendance et ne nécessite pas de chaîne d'outils.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Class'</param_name>
+      <param_description>Chaîne ou cellstr. Pour une cible C++, ne lier que ces classes.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
+      <param_description>Métadonnées de module.json transmises au verbe composé.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>Une structure avec les champs <b>kind</b> ('c' / 'cpp' / 'fmu'), <b>target</b>, <b>header</b>, <b>module</b>, <b>descriptors</b>, <b>classes</b>, <b>blocks</b>, <b>todos</b>, <b>artifacts</b>, <b>doctor</b> (le rapport ngen.doctor), <b>info</b> et <b>block</b> (route FMU), <b>package</b> (le <b>.nmz</b>) et <b>publish</b> (le résultat de publication nmm / le rapport de simulation), ainsi que <b>summary</b> (les lignes affichées), <b>tryIt</b> (un indice en une ligne) et <b>dryRun</b>.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.wrap</b> est le point d'entrée de ngen en une seule commande : à partir d'une cible TARGET, il renvoie un module Nelson construit et chargé. Il détecte le type de la cible et la transmet au verbe spécialisé correspondant, puis construit, charge, valide et, en option, publie le module.</p>
+    <p>Routage : un en-tête C simple passe par <b>ngen.extension</b> (un module builtin complet). Lorsqu'une API à handle opaque create / use / free est détectée, <b>'ObjectApi'</b> est activé automatiquement et le module reçoit aussi une façade <b>classdef T &lt; handle</b> qui libère le handle automatiquement (RAII). Un en-tête déclarant des classes C++ (ou <b>'Language','cpp'</b>) passe par <b>ngen.cppclass</b>. Un fichier <b>.fmu</b> est délégué à l'import FMU natif de Nelson (le module <b>nflow_fmi</b>) : ngen.wrap renvoie <b>fmiInfo(TARGET)</b> et, avec <b>'ToBlock'</b>, appelle <b>fmuToBlock(TARGET)</b>. ngen ne réimplémente aucune partie du support FMU. Un répertoire est parcouru pour y trouver un en-tête et une bibliothèque voisine.</p>
+    <p>Après génération, ngen.wrap exécute <b>ngen.build</b> (sauf <b>'Build', false</b>), charge le module avec <b>addmodule</b> pour qu'il soit immédiatement appelable, et rapporte <b>ngen.doctor</b>. Il affiche ensuite un résumé : le nom du module, le nombre de fonctions, classes et blocs liés, les éventuels TODO de confirmation, et un exemple d'appel en une ligne (la forme d'appel de la première fonction liée, ou <b>obj = &lt;Class&gt;(...)</b>).</p>
+    <p>Avec <b>'Publish', true</b>, le module construit est converti en module local nmm (son module.json est complété et un builder.m est écrit), empaqueté en <b>.nmz</b> et publié dans le registre local. Le registre est choisi par la variable d'environnement <b>NELSON_NMM_REGISTRY</b>, avec pour défaut usermodulesdir()/registry.json. nmm lit cette variable au moment de l'appel : définissez-la donc avant d'appeler ngen.wrap. Un registre http est refusé, car la publication est uniquement locale.</p>
+    <p>Pour examiner une cible sans chaîne d'outils, <b>'DryRun'</b> renvoie le plan et les descripteurs brouillon sans rien écrire ni construire, et <b>'Detect'</b> renvoie seulement le type détecté. Une liaison d'en-tête C est un brouillon : confirmez les marqueurs MODE et DIMENSION_* de result.todos avant de vous y fier (voir <b>ngen.extension</b> et <b>ngen.fromheader</b>).</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Sans chaîne d'outils : planifier le module d'un en-tête C avec 'DryRun'.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_wrap_', createGUID(), '.h'];
+filewrite(hdr, {'int myadd(int a, int b);', 'double myscale(double x, double f);'});
+dest = [tempdir(), 'ngen_wrap_dest_', createGUID()];
+mkdir(dest);
+result = ngen.wrap(hdr, 'Name', 'mylib', 'Dest', dest, 'DryRun', true);
+disp(result.kind);                       % c
+disp(numel(result.descriptors));         % 2
+disp(result.tryIt);                      % y = myadd(a, b)
+delete(hdr);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Identifier le type d'une cible sans chaîne d'outils avec 'Detect'.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hpp = [tempdir(), 'ngen_wrap_', createGUID(), '.hpp'];
+filewrite(hpp, {'class Widget {', 'public:', '  Widget(int w);', '  int area();', '};'});
+d = ngen.wrap(hpp, 'Detect', true);
+disp(d.kind);                            % cpp
+delete(hpp);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Interfacer et construire une bibliothèque C en une commande (nécessite cmake et un compilateur C ; illustratif).</example_item_description>
+      <example_item_data><![CDATA[result = ngen.wrap('mylib.h', 'Name', 'mylib', 'Dest', tempdir(), ...
+    'Library', 'build/Release/mylib.lib', 'IncludeDir', 'include', ...
+    'Build', true);
+% Le module est construit et CHARGÉ - appelez une fonction liée aussitôt :
+y = mylib_add(int32(2), int32(3))        % 5]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Importer un FMU en déléguant au support FMU natif de Nelson (nécessite nflow_fmi ; illustratif).</example_item_description>
+      <example_item_data><![CDATA[result = ngen.wrap('model.fmu');
+disp(result.kind);                       % fmu
+info = result.info;                      % fmiInfo(model.fmu)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.cppclass">ngen.cppclass</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.cblocks">ngen.cblocks</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

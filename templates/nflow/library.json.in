@@ -1,0 +1,37 @@
+{
+  "id": "@NGEN_NAME@",
+  "title": "@NGEN_NAME@",
+  "comment": "@NGEN_DESCRIPTION@",
+  "license": "@NGEN_LICENSE@",
+  "version": "@NGEN_VERSION@",@NGEN_AUTHOR_FIELD@
+  "format": "nflow-1",
+  "native": "@NGEN_NAME@",
+  "blocks": [
+    {
+      "type": "@NGEN_NAME@_gain",
+      "label": "Gain",
+      "phases": [
+        "OUTPUT"
+      ],
+      "width": 80,
+      "height": 60,
+      "inputs": [
+        {
+          "x": 0,
+          "y": 30,
+          "side": "left"
+        }
+      ],
+      "outputs": [
+        {
+          "x": 80,
+          "y": 30,
+          "side": "right"
+        }
+      ],
+      "defaultParams": {
+        "gain": 1.0
+      }
+    }
+  ]
+}

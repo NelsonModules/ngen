@@ -1,0 +1,20 @@
+{
+  "typemap": {
+    "real_t": "double",
+    "long": "int64"
+  },
+  "rename": {
+    "widget_add": "wadd"
+  },
+  "ignore": [
+    "widget_debug_dump"
+  ],
+  "mode": {
+    "widget_add": { "out": "output" },
+    "widget_scale": { "x": "in_out", "n": "input" }
+  },
+  "dimensions": {
+    "widget_add": { "out": { "m": 1, "n": 1 } },
+    "widget_scale": { "x": { "m": 1, "n": "n" } }
+  }
+}

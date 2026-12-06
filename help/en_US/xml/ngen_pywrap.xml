@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.pywrap</keyword>
+  <short_description>Wrap a Python callable as a Nelson function through python_engine.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.pywrap(TARGET)</syntax_item>
+    <syntax_item>result = ngen.pywrap(TARGET, 'Name', NAME)</syntax_item>
+    <syntax_item>result = ngen.pywrap(TARGET, 'Dest', DIR, 'Nargin', N)</syntax_item>
+    <syntax_item>result = ngen.pywrap(TARGET, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>TARGET</param_name>
+      <param_description>A character vector naming the Python callable as 'module.function'. The module may be dotted (e.g. 'numpy.linalg.norm'); the last segment is the function.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Name</param_name>
+      <param_description>The generated Nelson function name (char). Default: the function segment of TARGET, sanitized to a valid identifier.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Dest</param_name>
+      <param_description>An existing directory the '.m' wrapper is written in (char). Default: tempdir().</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Nargin</param_name>
+      <param_description>When a non-negative integer scalar, the wrapper validates it receives exactly that many inputs (narginchk). Default [] means variadic (zero or more).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Force</param_name>
+      <param_description>A logical (default false). Overwrite an existing wrapper file instead of raising ngen:targetAlreadyExists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DryRun</param_name>
+      <param_description>A logical (default false). Plan only; write nothing.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Author / License / Description / Version</param_name>
+      <param_description>File-header metadata threaded into the generated wrapper header comment.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields: target ('module.function'), module, function, name (the Nelson function), file (the generated '.m' path), dryRun (logical), python (the detected python_engine status: available / executable / version) and summary (a cellstr of the printed lines).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.pywrap</b> generates a self-contained Nelson function that calls a Python callable through Nelson's <b>python_engine</b> (<b>pyrun</b> / <b>pyenv</b>). Point it at a <b>'module.function'</b> target and it writes a thin <b>.m</b> wrapper that imports the module, forwards the arguments positionally and marshals the result back to a native Nelson value.</p>
+    <p>The generated wrapper is independent of ngen: it embeds its own marshalling and its own <b>pyenv</b> check, so at run time it needs only a configured python_engine, not ngen. The generation itself needs no Python (it is pure text), so <b>'DryRun'</b> and even a normal generate run offline; the wrapper verifies pyenv at its first call and raises <b>ngen:pythonUnavailable</b> with guidance when Python is not configured.</p>
+    <p>Marshalling scope (in and out): real numeric scalars and vectors, char row strings and logical scalars/vectors. On return, a Python str becomes a char row, a Python list/tuple of numbers a double row vector, a Python int/float a double, a Python bool a logical, bytes a char row and None an empty []. An arbitrary Python object that is none of these is returned unchanged as a 'py.*' handle.</p>
+    <p>Out of scope: keyword arguments, callbacks / function arguments, N-D arrays, nested or heterogeneous containers, dictionaries, and conversion of arbitrary Python objects to Nelson values. For those, edit the generated wrapper by hand or call pyrun directly.</p>
+    <p>It is the Python counterpart of <b>ngen.juliawrap</b>, which does the same for Julia.</p>
+  </description>
+  <used_function>pyrun, pyenv</used_function>
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Wrap the standard-library math.sqrt and call it (requires a configured pyenv).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = tempdir();
+r = ngen.pywrap('math.sqrt', 'Name', 'py_sqrt', 'Dest', dest);
+addpath(dest);
+y = py_sqrt(16)]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Plan only (offline), without writing the wrapper or touching Python.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[r = ngen.pywrap('numpy.linalg.norm', 'DryRun', true);
+disp(r.name);
+disp(r.module);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.juliawrap">ngen.juliawrap</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.provision">ngen.provision</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.wrap">ngen.wrap</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.templates</keyword>
+  <short_description>Lister les modèles de création disponibles pour les verbes ngen.</short_description>
+  <syntax>
+    <syntax_item>names = ngen.templates()</syntax_item>
+    <syntax_item>names = ngen.templates('TemplateDir', USERDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>'TemplateDir'</param_name>
+      <param_description>Chaîne, '' par défaut. Une arborescence de modèles utilisateur. Lorsqu&apos;elle est donnée, les modèles embarqués et utilisateur sont listés, chacun étiqueté par sa source.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>names</param_name>
+      <param_description>Un cellstr d&apos;identifiants de modèles. Sans option, les identifiants embarqués triés comme {'builtin', 'coremodule/builtin', 'coremodule/macro', 'macro', 'nflow'}. Avec 'TemplateDir', chaque nom est étiqueté '&lt;id&gt; [embedded]' ou '&lt;id&gt; [user]'.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.templates</b> liste les modèles disponibles pour les verbes de création. Les modèles feuilles correspondent à un profil de ngen.module ou ngen.blocklib ; les modèles 'coremodule/*' sont derrière ngen.coremodule.</p>
+    <p>ngen.module, ngen.blocklib et ngen.coremodule acceptent une option 'TemplateDir' correspondante : un modèle utilisateur d&apos;un genre donné remplace le modèle embarqué au moment de la création, et un genre absent de l&apos;arborescence utilisateur se rabat sur le modèle embarqué.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Lister les profils de création embarqués.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[names = ngen.templates()]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.coremodule">ngen.coremodule</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

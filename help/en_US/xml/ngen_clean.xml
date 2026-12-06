@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.clean</keyword>
+  <short_description>Remove the build artifacts of a generated module, leaving sources intact.</short_description>
+  <syntax>
+    <syntax_item>removed = ngen.clean(MODULEDIR)</syntax_item>
+    <syntax_item>removed = ngen.clean(MODULEDIR, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing directory holding a generated module.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DryRun</param_name>
+      <param_description>A logical (default false). When true, remove nothing and return the paths that would be removed.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>removed</param_name>
+      <param_description>A cellstr of the paths removed (or, for a dry run, that would be removed), forward-slashed.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.clean</b> deletes only what a build produces. It never deletes sources or the generated tracked files.</p>
+    <p>Removed: the cmake out-of-source build tree(s) and the MSBuild output trees (build/, builds/, bin/, x64/, Win32/, Debug/, Release/, CMakeFiles/, CMakeScripts/, _deps/ and .vs/, removed whole wherever they appear); object / linker / compiler byproducts by extension (.o .obj .lo .slo .a .la .so and .so.*, .dylib .dll .lib .exp .pdb .ilk .idb .gch .pch, and the MSBuild / VS noise .tlog .log .lastbuildstate .user .suo .opendb and *.VC.db, for example the builtin/c/*.obj / *.tlog / *.pdb / *.exp / *.lib byproducts and the compiled builtin/libnls&lt;Module&gt;_builtin gateway); and the cmake caches CMakeCache.txt, cmake_install.cmake, CTestTestfile.cmake and install_manifest.txt. These are the categories the module's own .gitignore marks as build output.</p>
+    <p>Never removed: the source and generated tracked files, that is module.json, library.json, loader.m, builder.m, CMakeLists.txt, the generated Gateway.cpp, and the whole functions/, help/, tests/, etc/ and .github/ subtrees (they are never descended into).</p>
+    <p>With <b>'DryRun'</b> true nothing is deleted and the would-be-removed list is returned. Called with no output, a summary is printed.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold and build a builtin module, then clean its build artifacts.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[parent = [tempdir(), 'ngen_clean_', createGUID()];
+mkdir(parent);
+m = ngen.module('mymod', parent, 'Kind', 'builtin');
+% ... author sources, ngen.gateway(...), ngen.build(m) ...
+planned = ngen.clean(m, 'DryRun', true)   % list without removing
+removed = ngen.clean(m)                    % remove the build artifacts
+rmdir(parent, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.publish">ngen.publish</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

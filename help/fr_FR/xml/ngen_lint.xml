@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.lint</keyword>
+  <short_description>Exécuter des contrôles de convention sur les sources d&apos;un module généré.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.lint(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>Un répertoire de module généré existant dont les sources .m, C et C++ sont analysées.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>Une structure avec les champs ok (logique, vrai lorsqu&apos;il n&apos;y a aucune erreur), errors (un cellstr des violations de convention) et warnings (un cellstr des avertissements non bloquants).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.lint</b> exécute des contrôles de convention sur les fichiers source d&apos;un module généré.</p>
+    <p>Erreurs : octets non ASCII, un jeton de modèle non substitué, une référence à un nom d&apos;outil propriétaire, et un nom de fonction principale .m qui ne correspond pas à son nom de fichier. Un fichier source sans en-tête de licence SPDX génère un avertissement.</p>
+    <p>Utilisez ngen.lint avec ngen.doctor : doctor vérifie la structure et le manifeste, lint vérifie les conventions des sources.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Créer un module et analyser ses sources.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_lint_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+report = ngen.lint(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

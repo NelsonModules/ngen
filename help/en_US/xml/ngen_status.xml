@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.status</keyword>
+  <short_description>Report whether a module's generated artifacts are up to date.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.status(MODULEDIR)</syntax_item>
+    <syntax_item>ngen.status(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>a character vector: the path of an existing module directory.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>a struct with the fields path, kind, ok (true when nothing is stale or missing) and items (a struct array with name, state, artifact and newestSource).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.status</b> is a read-only freshness view. Derived from <b>ngen.info</b> plus file modification times, it lists the generated artifacts (<b>Gateway.cpp</b>, and the builtin project / <b>CMakeLists.txt</b> when the module has one) and reports, for each, whether it is <b>up-to-date</b> with respect to its sources, <b>stale</b> (a source is newer than the artifact) or <b>missing</b>. Nothing is written or modified.</p>
+    <p>The sources compared against an artifact are the module manifest (<b>module.json</b>), the <b>&lt;name&gt;Builtin.hpp</b> declaration headers and any <b>.json</b> descriptor files: an artifact is stale when the newest of its sources is strictly newer than the artifact. A macro module has no generated artifacts to track and reports <b>ok = true</b> with an empty <b>items</b>.</p>
+    <p>When no output is requested, an aligned table is printed instead.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Check the freshness of a builtin module.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[b = ngen.module('mybi', tempdir(), 'Kind', 'builtin');
+F.NELSON_NAME = 'mybi_add'; F.NELSON_NAMESPACE = 'Mybi'; F.MODULE_NAME = 'mybi';
+F.SYMBOL = 'c_add'; F.LANGUAGE = 'c'; F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'A'; F.VARIABLES(1).TYPE = 'integer'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'R'; F.VARIABLES(2).TYPE = 'integer'; F.VARIABLES(2).MODE = 'output';
+ngen.gateway(F, b);
+ngen.status(b)     % Gateway.cpp   up-to-date  ...]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.diff">ngen.diff</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

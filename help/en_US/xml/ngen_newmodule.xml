@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.newmodule</keyword>
+  <short_description>Create a complete Nelson module, with a graphical wizard or from options.</short_description>
+  <syntax>
+    <syntax_item>ngen.newmodule()</syntax_item>
+    <syntax_item>result = ngen.newmodule()</syntax_item>
+    <syntax_item>result = ngen.newmodule('Gui', false, 'Destination', D, 'Name', N)</syntax_item>
+    <syntax_item>result = ngen.newmodule(..., 'Kind', 'builtin', 'License', L, 'Version', V)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>'Gui'</param_name>
+      <param_description>Logical, default true. When true, open a graphical wizard (a uifigure form) that collects the fields, previews the module.json and scaffolds the module on confirmation. When false, scaffold directly from the options with no dialog (scriptable, and usable where no display is available).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Destination'</param_name>
+      <param_description>The existing parent directory that will contain the new module (the module is created at DESTINATION/NAME).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Name'</param_name>
+      <param_description>The module name, a valid identifier.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Title', 'Summary', 'Version', 'Nelson', 'License', 'Kind'</param_name>
+      <param_description>Manifest fields. 'Title' defaults to the name, 'Summary' to the title, 'Version' to 1.0.0, 'Nelson' (the supported Nelson range) to '&gt;=2.0.0', 'License' to the SPDX id MIT, 'Kind' to 'macro' ('builtin' adds a C++ builtin layer).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Platforms', 'Keywords', 'Dependencies'</param_name>
+      <param_description>'Platforms' and 'Keywords' accept a cellstr or a comma separated list; 'Platforms' defaults to all. 'Dependencies' accepts a struct that maps each name to a constraint, or a comma separated list of name=constraint pairs.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author', 'Force'</param_name>
+      <param_description>'Author' fills the manifest author. 'Force' (default false) overwrites an existing module directory.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'I18n'</param_name>
+      <param_description>Logical, default false. When true, scaffold the module localization-ready (the 'I18n' option of ngen.module): the etc scripts gain the opt-in i18nHelpers register/unregister blocks and empty locale stubs are seeded, ready for ngen.i18n. In the wizard this is the Localizable (i18n) checkbox.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields 'created' (logical), 'path' (the created module directory), 'manifest' (the module.json content) and 'warnings' (best-practice advisories). On cancel, 'created' is false.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.newmodule</b> creates a complete Nelson module: the full directory tree, the loader, the etc scripts, the help and tests skeletons (and, for a builtin, the C++ builtin layer), plus an nmm-complete <b>module.json</b> ready to install, package and publish.</p>
+    <p>With the default graphical wizard it opens a form where the manifest fields are entered, the <b>Preview</b> button shows the module.json that would be written, and <b>Create</b> scaffolds the module. The wizard requires a graphical display; when none is available, call it with <b>'Gui', false</b> together with the options to scaffold the module non-interactively.</p>
+    <p>The wizard uses the same scaffolding as the non-interactive call, so both produce identical modules.</p>
+    <p>The wizard remembers the last destination and pre-fills it on the next run, shows the first validation problem inline on <b>Preview</b> or <b>Create</b>, offers a <b>Localizable (i18n)</b> checkbox that scaffolds the module localization-ready (the <b>'I18n'</b> option), and after a successful <b>Create</b> offers an <b>Open folder</b> button that reveals the new module in the operating-system file browser.</p>
+  </description>
+  <used_function></used_function>
+  <bibliography></bibliography>
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Open the graphical wizard.</example_item_description>
+      <example_item_data><![CDATA[ngen.newmodule()]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Create a module without the wizard.</example_item_description>
+      <example_item_data><![CDATA[dest = tempdir();
+result = ngen.newmodule('Gui', false, 'Destination', dest, 'Name', 'mytoolbox', ...
+  'Title', 'My Toolbox', 'Version', '1.0.0', 'License', 'MIT', 'Kind', 'macro', ...
+  'Keywords', {'math', 'solver'}, 'Force', true);
+disp(result.path)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item>
+      <link linkend="${ngen}ngen.module">ngen.module</link>
+    </see_also_item>
+    <see_also_item>
+      <link linkend="${ngen}ngen.coremodule">ngen.coremodule</link>
+    </see_also_item>
+    <see_also_item>
+      <link linkend="${ngen}ngen.doctor">ngen.doctor</link>
+    </see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Initial version.</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

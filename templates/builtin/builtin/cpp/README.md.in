@@ -1,0 +1,16 @@
+# @NGEN_NAME@ builtin sources (C++)
+
+This directory holds the generated C++ builtin sources for the `@NGEN_NAME@`
+module. It is populated by:
+
+```
+ngen.gateway(FUNCTIONS, '<path-to-@NGEN_NAME@>')
+```
+
+where `<path-to-@NGEN_NAME@>` is the module root (the directory that contains
+`builtin/cpp` and `builtin/include`). ngen then writes here:
+
+- `<name>Builtin.cpp` - one per exposed native function.
+- `Gateway.cpp` - the gateway that registers the builtins.
+
+See `build_gateway.m` at the module root for a runnable example.

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.info</keyword>
+  <short_description>Print or return a compact summary of a module.</short_description>
+  <syntax>
+    <syntax_item>info = ngen.info(MODULEDIR)</syntax_item>
+    <syntax_item>ngen.info(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>a character vector: the path of an existing module directory.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>info</param_name>
+      <param_description>a struct with the fields name, title, kind, version, license, nelson, dependencies, functions, builtins, errors, warnings and ok.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.info</b> is a read-only inspector. It returns (and, when no output is requested, prints an aligned summary of) the essentials of the Nelson module rooted at <b>MODULEDIR</b>: its kind (<b>macro</b> or <b>builtin</b>, from the <b>module.json</b> <b>builtin</b> flag), title, version, license and required Nelson version range, the dependency names, the number of public functions (the <b>.m</b> files under <b>functions/</b>, excluding any <b>private/</b> subtree), the number of registered builtins, and the <b>ngen.doctor</b> error and warning counts.</p>
+    <p>Nothing is written or modified.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a module and inspect it.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[m = ngen.module('mymod', tempdir());
+ngen.info(m)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.lint">ngen.lint</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

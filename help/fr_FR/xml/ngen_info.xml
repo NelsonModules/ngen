@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.info</keyword>
+  <short_description>Affiche ou renvoie un resume compact d'un module.</short_description>
+  <syntax>
+    <syntax_item>info = ngen.info(MODULEDIR)</syntax_item>
+    <syntax_item>ngen.info(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>une chaine de caracteres : le chemin d'un repertoire de module existant.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>info</param_name>
+      <param_description>une structure avec les champs name, title, kind, version, license, nelson, dependencies, functions, builtins, errors, warnings et ok.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.info</b> est un inspecteur en lecture seule. Il renvoie (et, lorsqu'aucune sortie n'est demandee, affiche un resume aligne de) l'essentiel du module Nelson situe dans <b>MODULEDIR</b> : son type (<b>macro</b> ou <b>builtin</b>, d'apres l'indicateur <b>builtin</b> de <b>module.json</b>), son titre, sa version, sa licence et la plage de versions Nelson requise, les noms des dependances, le nombre de fonctions publiques (les fichiers <b>.m</b> sous <b>functions/</b>, en excluant tout sous-arbre <b>private/</b>), le nombre de builtins enregistres, et les compteurs d'erreurs et d'avertissements de <b>ngen.doctor</b>.</p>
+    <p>Rien n'est ecrit ni modifie.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Generer un module et l'inspecter.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[m = ngen.module('mymod', tempdir());
+ngen.info(m)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.lint">ngen.lint</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

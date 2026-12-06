@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.clean</keyword>
+  <short_description>Supprimer les artefacts de compilation d&apos;un module généré, en préservant les sources.</short_description>
+  <syntax>
+    <syntax_item>removed = ngen.clean(MODULEDIR)</syntax_item>
+    <syntax_item>removed = ngen.clean(MODULEDIR, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>Un répertoire existant contenant un module généré.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DryRun</param_name>
+      <param_description>Un logique (faux par défaut). Lorsqu&apos;il vaut vrai, ne rien supprimer et renvoyer les chemins qui seraient supprimés.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>removed</param_name>
+      <param_description>Un tableau de cellules des chemins supprimés (ou, pour une simulation, qui seraient supprimés), avec des barres obliques.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.clean</b> ne supprime que ce qu'une compilation produit. Il ne supprime jamais les sources ni les fichiers générés suivis.</p>
+    <p>Supprimé : les arbres de compilation cmake hors-source et les arbres de sortie MSBuild (build/, builds/, bin/, x64/, Win32/, Debug/, Release/, CMakeFiles/, CMakeScripts/, _deps/ et .vs/, supprimés entièrement où qu&apos;ils apparaissent) ; les sous-produits objet / éditeur de liens / compilateur par extension (.o .obj .lo .slo .a .la .so et .so.*, .dylib .dll .lib .exp .pdb .ilk .idb .gch .pch, ainsi que le bruit MSBuild / VS .tlog .log .lastbuildstate .user .suo .opendb et *.VC.db, par exemple les sous-produits builtin/c/*.obj / *.tlog / *.pdb / *.exp / *.lib et la passerelle compilée builtin/libnls&lt;Module&gt;_builtin) ; et les caches cmake CMakeCache.txt, cmake_install.cmake, CTestTestfile.cmake et install_manifest.txt. Ce sont les catégories que le .gitignore du module marque comme sortie de compilation.</p>
+    <p>Jamais supprimé : les sources et les fichiers générés suivis, c'est-à-dire module.json, library.json, loader.m, builder.m, CMakeLists.txt, le Gateway.cpp généré, ainsi que l&apos;ensemble des sous-arbres functions/, help/, tests/, etc/ et .github/ (ils ne sont jamais parcourus).</p>
+    <p>Avec <b>'DryRun'</b> vrai, rien n&apos;est supprimé et la liste des éléments qui seraient supprimés est renvoyée. Appelé sans sortie, un résumé est affiché.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Générer et compiler un module builtin, puis nettoyer ses artefacts de compilation.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[parent = [tempdir(), 'ngen_clean_', createGUID()];
+mkdir(parent);
+m = ngen.module('mymod', parent, 'Kind', 'builtin');
+% ... écrire les sources, ngen.gateway(...), ngen.build(m) ...
+planned = ngen.clean(m, 'DryRun', true)   % lister sans supprimer
+removed = ngen.clean(m)                    % supprimer les artefacts
+rmdir(parent, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.publish">ngen.publish</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

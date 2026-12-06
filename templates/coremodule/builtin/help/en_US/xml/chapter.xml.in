@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SPDX-License-Identifier: @NGEN_LICENSE@</copyright>
+  <language>en_US</language>
+  <module_name>@NGEN_NAME@</module_name>
+  <chapter>@NGEN_NAME@</chapter>
+  <chapter_description>
+    <p>The @NGEN_NAME@ builtin module for Nelson.</p>
+  </chapter_description>
+</xmldoc>

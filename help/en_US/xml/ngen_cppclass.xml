@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.cppclass</keyword>
+  <short_description>Bind a C++ class into a Nelson classdef.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'Library', LIB, 'IncludeDir', INC)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'Class', NAMES)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'DryRun', true)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'Build', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>An existing C++ header declaring one or more classes.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>MODULE</param_name>
+      <param_description>The module name (a valid identifier); also the gateway name.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>An existing directory; the module DESTINATION/MODULE is created inside it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Library'</param_name>
+      <param_description>Char or cellstr. Path(s) to the compiled library providing the class implementation (a static library is simplest). Omit for a header-only class.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'IncludeDir'</param_name>
+      <param_description>Char or cellstr. Extra include dir(s); the header&apos;s own directory is always added.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Class'</param_name>
+      <param_description>Char or cellstr. Bind only these class name(s); default all classes in the header.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Char, default ''. NELSON_NAMESPACE for the generated shim builtins.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logical, default false. Overwrite DESTINATION/MODULE if it already exists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logical, default false. Write nothing; return the plan, the class descriptors and the gateway descriptors only.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Build'</param_name>
+      <param_description>Logical, default false. Run ngen.build at the end (requires cmake and a compiler).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'AutoInstall'</param_name>
+      <param_description>Logical, default true. Let the clang preflight run 'pip install libclang' into the configured Python when clang.cindex is missing.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
+      <param_description>Prefilled module.json metadata passed through to ngen.module.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields module, header, classes (the per-class descriptors: bound constructors/methods, skipped members and why, destructor), descriptors (the gateway FUNCTIONS), shimFile, classdefFiles, externalLibsFile, preflight and (with 'Build') artifacts.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.cppclass</b> binds the public C++ class(es) declared in a header into a Nelson <b>classdef</b>. It composes the ngen pipeline in one call:</p>
+    <p>(1) a clang.cindex preflight (required: unlike ngen.fromheader there is no pure-Nelson C++ parser, so a failed preflight is an error; the verb auto-provisions the libclang wheel through the configured Python when allowed); (2) parse the header with clang; (3) generate an <b>extern "C"</b> shim .cpp (<b>&lt;Class&gt;_new</b> / <b>&lt;Class&gt;_&lt;method&gt;</b> / <b>&lt;Class&gt;_delete</b> calling new / method / delete, each body wrapped in try/catch so a C++ exception cannot cross the C boundary); (4) ngen.module (builtin) scaffold; (5) ngen.gateway of the shim functions with the object carried as an opaque uint64 handle and scalar args/return; (6) a generated <b>functions/@&lt;Class&gt;/&lt;Class&gt;.m</b> classdef handle wrapper; (7) the header include dir plus the implementation library wired into the module build (external_libs.json, read by builder.m and ngen.build), and optionally ngen.build.</p>
+    <p>The resulting Nelson syntax is <b>obj = Class(args); y = obj.method(x);</b>, and the C++ destructor runs on <b>delete(obj)</b> / <b>clear</b>. Overloaded constructors and methods are disambiguated by a numeric suffix on the shim builtin; the classdef dispatches by argument count and, for a same-arity overload, by the class of the supplied arguments (pass typed values such as c.area(int32(2)) or c.area(2.5) to select an overload).</p>
+    <p><b>Inheritance.</b> A class deriving from one public, non-virtual base binds the base's public methods on the derived wrapper too (the shim calls them through the derived pointer). Multiple inheritance, a virtual base and a non-public base are rejected with a reason; the derived class still binds its own members.</p>
+    <p><b>Bounded STL.</b> std::string and std::vector&lt;T&gt; (T a real numeric scalar) are marshalled as method / constructor parameters and as returns: a std::string maps to a Nelson char row-string, a std::vector&lt;arith&gt; to a Nelson numeric vector. A container return is carried across as an opaque handle to a heap copy and read back through module-wide ngen_stl_* accessor builtins (size, element copy, free).</p>
+    <p><b>Scope.</b> Bound: a class (or several independent classes) with scalar by-value or bounded-STL constructor/method parameters and a scalar, void or bounded-STL return, single public non-virtual inheritance, a public destructor, and simple namespace qualification. A member with an unsupported signature is skipped with a reason (listed in result.classes{k}.skipped); it does not make the whole class fail.</p>
+    <p><b>Deferred</b> (not yet supported): templates as user types; overloads distinguishable only by C++ types that share a Nelson class; multiple / virtual / non-public inheritance; nested STL containers, std::map, iterators, smart pointers, non-const STL references, and non-numeric / complex / logical std::vector elements; by-value class params and returns; operator overloading; exceptions as Nelson errors (only a basic catch that returns a zeroed/null sentinel); static methods; and namespaces beyond simple qualification.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Bind a small C++ class and inspect the generated binding (needs clang.cindex; the libclang wheel is auto-installed into the configured Python).</example_item_description>
+      <example_item_data><![CDATA[hdr = [tempdir(), 'counter.hpp'];
+filewrite(hdr, { ...
+  'class Counter {', ...
+  '    int v;', ...
+  'public:', ...
+  '    Counter(int s);', ...
+  '    int next();', ...
+  '    int add(int a, int b);', ...
+  '    ~Counter();', ...
+  '};' });
+dest = [tempdir(), 'ngen_cpp_', createGUID()];
+mkdir(dest);
+r = ngen.cppclass(hdr, 'counterlib', dest);
+disp(r.classes{1}.cpp_class);
+disp({r.descriptors.NELSON_NAME});]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Bind, build and drive a real class from Nelson (needs cmake and a C++ compiler; illustrative).</example_item_description>
+      <example_item_data><![CDATA[r = ngen.cppclass('counter.hpp', 'counterlib', tempdir(), ...
+    'Library', 'build/Release/counter.lib', ...
+    'Build', true);
+addmodule(r.module, 'counterlib');
+c = Counter(int32(41));
+c.next()                  % 42
+c.add(int32(2), int32(3)) % 5
+delete(c)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

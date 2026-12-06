@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.addmacro</keyword>
+  <short_description>Add a .m function skeleton to an existing module.</short_description>
+  <syntax>
+    <syntax_item>created = ngen.addmacro(MODULEDIR, FUNCNAME)</syntax_item>
+    <syntax_item>created = ngen.addmacro(MODULEDIR, FUNCNAME, 'Arguments', SPEC)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing directory that contains a functions/ subdirectory (a generated module).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>FUNCNAME</param_name>
+      <param_description>A valid identifier that must not already exist as a function of the module (else ngen:targetAlreadyExists).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Arguments'</param_name>
+      <param_description>Optional (default []). A struct array, one entry per input parameter, that makes the generated stub open with an arguments ... end validation block. Each entry has a required NAME and optional SIZE (a '(m,n)' text or a numeric [m n] vector), TYPE (a Nelson class name), VALIDATORS (a validator name or a cellstr of them) and DEFAULT (a text expression that makes the parameter optional). An optional logical NAMEVALUE field marks an entry as a name-value option: it becomes an 'opts.NAME' arguments-block row collected into a trailing 'opts' parameter, and every name-value option must follow every positional input. Without 'Arguments', the stub takes varargin. A malformed spec raises ngen:invalidArguments.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>created</param_name>
+      <param_description>The created .m file path. Optional output.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.addmacro</b> adds a new .m function skeleton named FUNCNAME to an existing generated module.</p>
+    <p>The file is written under the module functions/ directory, respecting the package layout: when the module uses a single functions/+PKG package (a package named after the module is preferred), the function joins that package; otherwise it is written flat under functions/.</p>
+    <p>By default the stub takes varargin and returns an empty value. With the opt-in 'Arguments' option the stub instead takes the named parameters and opens with a generated arguments ... end block derived from the spec (SIZE / TYPE / validators / default where known), while remaining a runnable TODO stub. Once a parameter carries a DEFAULT, every following parameter must also carry one (the arguments-block rule for optional positional inputs). Setting NAMEVALUE on an entry turns it into a name-value option written as 'opts.NAME' and collected into a trailing 'opts' parameter of the function; a positional entry may not follow a name-value one.</p>
+    <p>A MODULEDIR with no functions/ directory raises ngen:notAModule.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a module, then add a new function to it.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_addmacro_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+added = ngen.addmacro(created, 'do_something');
+disp(added);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Add a typed function whose inputs are validated by a generated arguments block (opt-in 'Arguments').</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_addmacro_args_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest, 'Kind', 'macro');
+A = struct('NAME', {}, 'SIZE', {}, 'TYPE', {}, 'VALIDATORS', {}, 'DEFAULT', {});
+A(1) = struct('NAME', 'x',    'SIZE', [1 1], 'TYPE', 'double', 'VALIDATORS', {{'mustBePositive'}}, 'DEFAULT', []);
+A(2) = struct('NAME', 'name', 'SIZE', [],    'TYPE', 'char',   'VALIDATORS', {{}},                 'DEFAULT', '''hi''');
+added = ngen.addmacro(created, 'typed_fun', 'Arguments', A);
+disp(fileread(added));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addbuiltin">ngen.addbuiltin</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.rename">ngen.rename</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

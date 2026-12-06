@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen</keyword>
+  <short_description>Code generator and module scaffolding toolkit for Nelson.</short_description>
+  <syntax>
+    <syntax_item>ngen.gateway(FUNCTIONS, DESTINATION)</syntax_item>
+    <syntax_item>ngen.module(NAME, DESTINATION)</syntax_item>
+    <syntax_item>ngen.version()</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>none</param_name>
+      <param_description>ngen is a namespace; see each verb for its own arguments.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>none</param_name>
+      <param_description>ngen is a namespace; see each verb for its own return values.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen</b> generates the C or Fortran builtin and gateway sources that wire native functions into a Nelson builtin module, and scaffolds new modules and nflow block plugin libraries from embedded templates.</p>
+    <p>ngen is a pure-Nelson module: no toolchain is needed to generate code, only to compile what was generated. It is the successor of Nelson&apos;s built-in nig (Nelson Interface Generator), extracted into a standalone, installable module.</p>
+    <p>The recommended entry point is <b>ngen.wrap</b>. Given a target (a C header, a C++ class header, an FMU, or a directory holding one), it detects the kind of target and routes it to the matching verb, then builds, loads, validates and optionally publishes the module. It ends by printing a summary with a usage hint.</p>
+    <p>The toolkit is organized as a namespace of verbs. Code generation: <b>ngen.wrap</b> (single-command entry point), <b>ngen.gateway</b> (native wrapper and gateway sources), <b>ngen.fromheader</b> (draft descriptors from a C header), <b>ngen.extension</b> (bind a whole C library, and with <b>'ObjectApi'</b> turn a flat C handle API into a <b>classdef T &lt; handle</b> object that frees the handle automatically (RAII)) and <b>ngen.cppclass</b> (bind a C++ class into a Nelson classdef). Scaffolding: <b>ngen.module</b> (external module), <b>ngen.coremodule</b> (internal Nelson module), <b>ngen.blocklib</b> (nflow block plugin library) and <b>ngen.cblocks</b> (turn native C functions into nflow simulation blocks). Building: <b>ngen.build</b> (and <b>ngen.watch</b> to re-run a generator when its input file changes). Editing an existing module: <b>ngen.addmacro</b>, <b>ngen.addbuiltin</b> and <b>ngen.rename</b>. Environment: <b>ngen.provision</b> (check and, on demand, install the optional Python backends). Quality and discovery: <b>ngen.doctor</b>, <b>ngen.lint</b>, <b>ngen.info</b> (summarize a module), <b>ngen.help</b> (list the verbs), <b>ngen.templates</b> and <b>ngen.version</b>.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Report the installed ngen version and list the scaffolding profiles.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[v = ngen.version()
+names = ngen.templates()]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.wrap">ngen.wrap</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.cppclass">ngen.cppclass</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.coremodule">ngen.coremodule</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.cblocks">ngen.cblocks</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.watch">ngen.watch</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addmacro">ngen.addmacro</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addbuiltin">ngen.addbuiltin</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.rename">ngen.rename</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.provision">ngen.provision</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.lint">ngen.lint</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.help">ngen.help</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.templates">ngen.templates</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.version">ngen.version</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

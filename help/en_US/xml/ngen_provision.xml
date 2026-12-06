@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.provision</keyword>
+  <short_description>Check and, on demand, install ngen's optional Python backends.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.provision()</syntax_item>
+    <syntax_item>report = ngen.provision('check')</syntax_item>
+    <syntax_item>report = ngen.provision('CppSupport', true)</syntax_item>
+    <syntax_item>report = ngen.provision('AutoInstall', false)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>action</param_name>
+      <param_description>An optional leading action token. 'ensure' (the default) checks and, when 'AutoInstall' is true, installs the missing optional packages; 'check' diagnoses only and installs nothing.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>CppSupport</param_name>
+      <param_description>A logical name-value option (default false). When true, also ensure libclang (clang.cindex) for the C++ path used by ngen.cppclass, not only pycparser.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>AutoInstall</param_name>
+      <param_description>A logical name-value option (default true). When false, 'ensure' behaves like 'check' and additionally reports what it would install, without touching the interpreter.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>A struct with fields: ok (logical, true when the requested backend(s) are ready), action (the resolved action), python (a struct with available, executable and version), pycparser ('present' | 'installed' | 'failed' | 'missing'), libclang ('present' | 'installed' | 'failed' | 'skipped' | 'missing') and messages (a cellstr trace of every step).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.provision</b> checks and, on demand, installs ngen's optional Python dependencies so the Python-backed verbs are ready before their first use: <b>pycparser</b> for the C full-fidelity backend (<b>ngen.fromheader</b> with <b>'Backend', 'python'</b>) and, with <b>'CppSupport'</b>, <b>libclang</b> (clang.cindex) for the C++ backend (<b>ngen.cppclass</b>).</p>
+    <p>It is an explicit alternative, suited to offline and CI use, to the lazy auto-install those verbs perform on first call: provision them up front to avoid the first-call delay, or in a controlled step. Installing ngen with the module manager pulls no Python packages by design; these live in your own Python environment, not bundled with ngen.</p>
+    <p>The packages are installed into the interpreter configured through <b>pyenv</b>. ngen never auto-configures pyenv (that is your environment choice): when python_engine is missing or no Python is configured, the situation is reported in the struct with guidance (run <b>pyenv('Version', '&lt;path-to-python&gt;')</b> with Python &gt;= 3.10), not raised as an error. A missing optional package is likewise reported, never thrown. Only invalid usage (an unknown action) raises a <b>ngen:invalidAction</b> error.</p>
+    <p>With <b>'check'</b> the call is side-effect-free: it reports the presence or absence of python_engine, the configured Python executable and version, pycparser and clang.cindex, and installs nothing.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Diagnose the Python backends without installing anything (safe even without Python configured), then print the report.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[report = ngen.provision('check')
+disp(['ok        : ', mat2str(report.ok)]);
+disp(['python    : ', mat2str(report.python.available)]);
+disp(['pycparser : ', report.pycparser]);
+disp(['libclang  : ', report.libclang]);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.cppclass">ngen.cppclass</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

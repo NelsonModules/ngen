@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.provision</keyword>
+  <short_description>Vérifier et, à la demande, installer les moteurs Python optionnels de ngen.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.provision()</syntax_item>
+    <syntax_item>report = ngen.provision('check')</syntax_item>
+    <syntax_item>report = ngen.provision('CppSupport', true)</syntax_item>
+    <syntax_item>report = ngen.provision('AutoInstall', false)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>action</param_name>
+      <param_description>Un jeton d&apos;action optionnel en tête. 'ensure' (par défaut) vérifie et, lorsque 'AutoInstall' est vrai, installe les paquets optionnels manquants ; 'check' diagnostique seulement et n&apos;installe rien.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>CppSupport</param_name>
+      <param_description>Une option nom-valeur logique (par défaut false). Lorsqu&apos;elle est vraie, garantit aussi libclang (clang.cindex) pour la voie C++ utilisée par ngen.cppclass, et pas seulement pycparser.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>AutoInstall</param_name>
+      <param_description>Une option nom-valeur logique (par défaut true). Lorsqu&apos;elle est fausse, 'ensure' se comporte comme 'check' et signale en plus ce qu&apos;il installerait, sans toucher à l&apos;interpréteur.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>Une structure avec les champs : ok (logique, vrai lorsque le ou les moteurs demandés sont prêts), action (l&apos;action résolue), python (une structure avec available, executable et version), pycparser ('present' | 'installed' | 'failed' | 'missing'), libclang ('present' | 'installed' | 'failed' | 'skipped' | 'missing') et messages (un cellstr retraçant chaque étape).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.provision</b> vérifie et, à la demande, installe les dépendances Python optionnelles de ngen afin que les verbes adossés à Python soient prêts avant leur première utilisation : <b>pycparser</b> pour le moteur C haute fidélité (<b>ngen.fromheader</b> avec <b>'Backend', 'python'</b>) et, avec <b>'CppSupport'</b>, <b>libclang</b> (clang.cindex) pour le moteur C++ (<b>ngen.cppclass</b>).</p>
+    <p>C&apos;est l&apos;alternative explicite, adaptée au hors-ligne et à l&apos;intégration continue, à l&apos;installation paresseuse que ces verbes effectuent au premier appel : approvisionnez-les en amont pour éviter le délai du premier appel, ou dans une étape maîtrisée. L&apos;installation de ngen par le gestionnaire de modules n&apos;installe aucun paquet Python, par conception ; ceux-ci vivent dans votre propre environnement Python, non embarqués avec ngen.</p>
+    <p>Les paquets sont installés dans l&apos;interpréteur configuré via <b>pyenv</b>. ngen ne configure jamais pyenv automatiquement (c&apos;est votre choix d&apos;environnement) : lorsque python_engine est absent ou qu&apos;aucun Python n&apos;est configuré, la situation est signalée dans la structure avec des conseils (exécuter <b>pyenv('Version', '&lt;chemin-vers-python&gt;')</b> avec Python &gt;= 3.10), et non levée comme une erreur. Un paquet optionnel manquant est de même signalé, jamais levé. Seule une utilisation invalide (une action inconnue) lève une erreur <b>ngen:invalidAction</b>.</p>
+    <p>Avec <b>'check'</b>, l&apos;appel est sans effet de bord : il signale la présence ou l&apos;absence de python_engine, l&apos;exécutable et la version Python configurés, pycparser et clang.cindex, et n&apos;installe rien.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Diagnostiquer les moteurs Python sans rien installer (sans danger même sans Python configuré), puis afficher le rapport.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[report = ngen.provision('check')
+disp(['ok        : ', mat2str(report.ok)]);
+disp(['python    : ', mat2str(report.python.available)]);
+disp(['pycparser : ', report.pycparser]);
+disp(['libclang  : ', report.libclang]);]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.cppclass">ngen.cppclass</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

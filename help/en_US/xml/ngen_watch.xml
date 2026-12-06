@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.watch</keyword>
+  <short_description>Re-run a generator when a target file changes.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.watch(TARGET)</syntax_item>
+    <syntax_item>report = ngen.watch(TARGET, 'Action', FCN)</syntax_item>
+    <syntax_item>report = ngen.watch(TARGET, 'MaxRuns', N)</syntax_item>
+    <syntax_item>report = ngen.watch(TARGET, 'Once', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>TARGET</param_name>
+      <param_description>a character vector: the path of an existing file to watch (a C header or any generator input).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Action', FCN</param_name>
+      <param_description>a function handle run on each change (default: re-run ngen.fromheader(TARGET)).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'MaxRuns', N / 'Once', true</param_name>
+      <param_description>stop after N runs (Inf by default); 'Once' is the MaxRuns=1 shortcut.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'RunOnStart', true</param_name>
+      <param_description>run the action once immediately, before the first sleep.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Interval', SECONDS / 'Timeout', SECONDS</param_name>
+      <param_description>sleep between modification-time checks (default 1.0), and a wall-clock stop (default Inf).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>a struct with the fields target, runs, stopped ('maxruns', 'timeout' or 'removed') and results (one entry per run: ok, message, mtime).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.watch</b> watches the file <b>TARGET</b> and re-runs a generator whenever its modification time changes. It is a polling loop that sleeps <b>'Interval'</b> seconds between checks. It stops when the run budget (<b>'MaxRuns'</b> / <b>'Once'</b>) is used up, when the wall-clock <b>'Timeout'</b> expires, or when the target is removed. At the interactive prompt, Ctrl-C also stops it.</p>
+    <p>The default action re-runs <b>ngen.fromheader(TARGET)</b> (toolchain-free); pass <b>'Action'</b> to run <b>ngen.wrap</b>, <b>ngen.gateway</b> or any custom step instead. Use <b>'RunOnStart'</b> to regenerate once immediately.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Regenerate once from a header, then stop.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[h = [tempdir(), 'lib.h'];
+filewrite(h, {'int add(int a, int b);'});
+ngen.watch(h, 'Once', true, 'RunOnStart', true)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.wrap">ngen.wrap</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

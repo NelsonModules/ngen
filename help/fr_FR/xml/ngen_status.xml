@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.status</keyword>
+  <short_description>Indiquer si les artefacts generes d'un module sont a jour.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.status(MODULEDIR)</syntax_item>
+    <syntax_item>ngen.status(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>une chaine de caracteres : le chemin d'un repertoire de module existant.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>une structure avec les champs path, kind, ok (vrai lorsque rien n'est perime ni manquant) et items (un tableau de structures avec name, state, artifact et newestSource).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.status</b> est une vue de fraicheur en lecture seule. Derivee de <b>ngen.info</b> et des dates de modification des fichiers, elle liste les artefacts generes (<b>Gateway.cpp</b>, et le projet builtin / <b>CMakeLists.txt</b> s'il existe) et indique, pour chacun, s'il est <b>up-to-date</b> (a jour) par rapport a ses sources, <b>stale</b> (perime : une source est plus recente que l'artefact) ou <b>missing</b> (manquant). Rien n'est ecrit ni modifie.</p>
+    <p>Les sources comparees a un artefact sont le manifeste du module (<b>module.json</b>), les en-tetes de declaration <b>&lt;name&gt;Builtin.hpp</b> et les eventuels fichiers descripteurs <b>.json</b> : un artefact est perime lorsque la plus recente de ses sources est strictement plus recente que l'artefact. Un module macro n'a aucun artefact genere a suivre et renvoie <b>ok = true</b> avec un <b>items</b> vide.</p>
+    <p>Lorsqu'aucune sortie n'est demandee, un tableau aligne est affiche.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Verifier la fraicheur d'un module builtin.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[b = ngen.module('mybi', tempdir(), 'Kind', 'builtin');
+F.NELSON_NAME = 'mybi_add'; F.NELSON_NAMESPACE = 'Mybi'; F.MODULE_NAME = 'mybi';
+F.SYMBOL = 'c_add'; F.LANGUAGE = 'c'; F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'A'; F.VARIABLES(1).TYPE = 'integer'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'R'; F.VARIABLES(2).TYPE = 'integer'; F.VARIABLES(2).MODE = 'output';
+ngen.gateway(F, b);
+ngen.status(b)     % Gateway.cpp   up-to-date  ...]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.diff">ngen.diff</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

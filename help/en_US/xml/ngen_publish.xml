@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.publish</keyword>
+  <short_description>Package a generated module into a .nmz and publish it into a local registry.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.publish(MODULEDIR)</syntax_item>
+    <syntax_item>report = ngen.publish(MODULEDIR, 'Registry', PATH)</syntax_item>
+    <syntax_item>report = ngen.publish(MODULEDIR, 'Registry', PATH, 'Build', true, 'DryRun', false, 'Dest', DIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing MODULE directory (a module.json is required; a block library is not publishable).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Registry</param_name>
+      <param_description>A character vector: a local registry path (registry.json). When given it is exported as NELSON_NMM_REGISTRY for the nmm publish call and restored afterwards; when empty the existing NELSON_NMM_REGISTRY is used. A real publish requires one, so an unset registry raises ngen:registryRequired.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Build</param_name>
+      <param_description>A logical (default true). Run ngen.build first for a "builtin": true module so its native gateway is compiled before packaging. A macro module has nothing to compile and this is a no-op.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DryRun</param_name>
+      <param_description>A logical (default false). Validate and report what would be published (module name and version) without writing a .nmz or touching the registry.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Dest</param_name>
+      <param_description>A character vector (default: the parent of MODULEDIR): the directory the .nmz is written into.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>A struct with fields module (the short name), dir (the module directory), dry_run (logical), built (logical, true when ngen.build was run), registry (the resolved registry path), package (the produced .nmz path, empty for a dry run) and publish (the nmm publish result, or the nmm publish dry-run report).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.publish</b> is the last step of the generate, build and publish chain: it validates a generated module, packages it into a <b>.nmz</b> and publishes it into a local nmm registry in one call.</p>
+    <p>The flow is: (1) MODULEDIR must be a module directory (a module.json is required); (2) the module is validated with <b>ngen.doctor</b> and any doctor error aborts the publish with ngen:doctorErrors; (3) for a builtin module ngen.build is run first (unless 'Build' is false); (4) the module is packaged with nmm('pack', ...) into a .nmz and published into the local registry with nmm('publish', ...).</p>
+    <p>The registry is a local registry.json, redirected through the NELSON_NMM_REGISTRY environment variable so the user's own registry is never touched. With <b>'DryRun'</b> true nothing is written: the report describes what would be published.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a macro module and publish it into a throwaway local registry.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[parent = [tempdir(), 'ngen_publish_', createGUID()];
+mkdir(parent);
+m = ngen.module('mymod', parent);
+registry = [parent, '/registry.json'];
+report = ngen.publish(m, 'Registry', registry)
+rmdir(parent, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

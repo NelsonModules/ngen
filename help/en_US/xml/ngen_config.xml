@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.config</keyword>
+  <short_description>Get, set and reset persistent ngen preferences.</short_description>
+  <syntax>
+    <syntax_item>s = ngen.config()</syntax_item>
+    <syntax_item>v = ngen.config('get', KEY)</syntax_item>
+    <syntax_item>ngen.config('set', KEY, VALUE)</syntax_item>
+    <syntax_item>ngen.config('reset')</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>KEY</param_name>
+      <param_description>a character vector: one of the known keys <b>Author</b>, <b>License</b>, <b>Nelson</b>, <b>Kind</b> or <b>Registry</b> (case-insensitive).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>VALUE</param_name>
+      <param_description>a character vector: the value to store; an empty value removes the key.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>s</param_name>
+      <param_description>a struct with the stored keys and their values (empty when nothing is configured).</param_description>
+    </param_output_item>
+    <param_output_item>
+      <param_name>v</param_name>
+      <param_description>the value stored for KEY, or the empty character vector when it is unset.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.config</b> stores persistent user preferences for ngen as a small JSON file under the Nelson preferences directory (<b>prefdir()/ngen_config.json</b>). Every access is guarded, so a missing or corrupt file is treated as empty and never throws.</p>
+    <p>These preferences prefill the scaffolding verbs (<b>ngen.module</b>, <b>ngen.coremodule</b>, <b>ngen.newmodule</b>, <b>ngen.extension</b>, <b>ngen.wrap</b>, <b>ngen.addmacro</b>): a configured value fills an option the caller left unset. An explicit argument always wins over the configured default. When a key is unset, the built-in default of the verb applies.</p>
+    <p>Known keys: <b>Author</b> (default author line for module.json and file headers), <b>License</b> (default SPDX license id), <b>Nelson</b> (default required Nelson version range, e.g. <b>&gt;=2.0.0</b>), <b>Kind</b> (default module kind, <b>macro</b> or <b>builtin</b>) and <b>Registry</b> (default package registry URL used when publishing).</p>
+    <p>The environment variable <b>NGEN_CONFIG_FILE</b>, when set, overrides the location of the configuration file (useful to isolate tests or force an empty configuration).</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Set a default author and license, then scaffold a module that inherits them.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[ngen.config('set', 'Author', 'Jane Doe');
+ngen.config('set', 'License', 'BSD-3-Clause');
+m = ngen.module('mymod', tempdir());
+ngen.info(m)
+ngen.config('reset')]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.newmodule">ngen.newmodule</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

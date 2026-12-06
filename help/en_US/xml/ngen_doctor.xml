@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.doctor</keyword>
+  <short_description>Validate the structure and manifest of a generated module or block library.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.doctor(MODULEDIR)</syntax_item>
+    <syntax_item>report = ngen.doctor(MODULEDIR, 'Fix', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing directory holding a generated module or nflow block library. The kind is auto-detected: a library.json is validated against the nflow schema, otherwise a module.json is expected.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Fix</param_name>
+      <param_description>A logical (default false). When true, repair what is safely repairable for a module target (never for a block library) before reporting: regenerate loader.m when it is missing or does not reference the module name, add missing required module.json fields (version defaulting to 1.0.0, title to the module name, creating a minimal module.json when absent), create the missing tests/ and help/ directories, and backfill the missing hygiene files (LICENSE, .gitignore, .editorconfig, .nmignore, CHANGELOG.md, nelson-format.json and the .github/workflows/tests.yml CI workflow) from the same templates the scaffolding uses (filling license/author from module.json), without clobbering any already present. Missing hygiene files are reported as warnings when not fixing. Source it cannot know (a Gateway.cpp, a CMakeLists.txt, functions/) is never fabricated and stays as a remaining error.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>A struct with fields ok (logical, true when there are no errors), errors (a cellstr of structural or manifest problems), warnings (a cellstr of non-fatal advisories) and fixed (a cellstr of the repairs applied, empty unless Fix is true).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.doctor</b> validates the structure and manifest of a generated module or nflow block library.</p>
+    <p>For a module it checks that module.json is valid JSON with the required fields, that loader.m, etc/startup.m and etc/finish.m are present and reference the module name, and that functions/ exists. A builtin module also needs builtin/cpp, builtin/include, a Gateway.cpp and a CMakeLists.txt. Missing tests/ and help/ are warnings.</p>
+    <p>For a block library it validates library.json against the nflow block-library schema (id, title, version, format, native or builtin, and each blocks[] entry: type, label, phases, ports).</p>
+    <p>With <b>'Fix'</b> true the safely-repairable module problems are repaired before the report is produced and each repair is listed in the fixed field; this includes backfilling the missing hygiene files (LICENSE, .gitignore, .editorconfig, .nmignore, CHANGELOG.md, nelson-format.json and the CI workflow) from the scaffolding templates. A second run then reports the fixed items clean.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a module and validate its structure.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_doctor_', createGUID()];
+mkdir(dest);
+created = ngen.module('mymod', dest);
+report = ngen.doctor(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.lint">ngen.lint</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

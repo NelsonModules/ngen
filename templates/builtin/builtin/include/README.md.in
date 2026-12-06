@@ -1,0 +1,5 @@
+# @NGEN_NAME@ builtin headers
+
+This directory holds the generated C++ builtin headers for the `@NGEN_NAME@`
+module. It is populated by `ngen.gateway(FUNCTIONS, '<path-to-@NGEN_NAME@>')`,
+which writes one `<name>Builtin.hpp` per exposed native function here.

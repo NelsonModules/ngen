@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.help</keyword>
+  <short_description>Lister chaque verbe ngen avec une description en une ligne.</short_description>
+  <syntax>
+    <syntax_item>ngen.help()</syntax_item>
+    <syntax_item>list = ngen.help()</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>aucun</param_name>
+      <param_description>ngen.help ne prend aucun argument d&apos;entree.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>list</param_name>
+      <param_description>un tableau de structures avec les champs name (par ex. 'ngen.module') et summary (la description en une ligne).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.help</b> liste chaque verbe ngen avec une description en une ligne. Sans sortie demandee, une liste alignee est affichee ; avec une sortie, un tableau de structures est retourne.</p>
+    <p>Chaque description est extraite de la page d&apos;aide du verbe (le <b>short_description</b> de son XML), de sorte que la liste reste synchronisee avec la documentation automatiquement.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Afficher la liste des verbes.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[ngen.help()]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.version">ngen.version</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

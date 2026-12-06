@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.cblocks</keyword>
+  <short_description>Transformer des fonctions C natives en blocs de simulation nflow.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.cblocks(HEADERPATH, NAME, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.cblocks(HEADERPATH, NAME, DESTINATION, 'Library', LIB, 'IncludeDir', INC)</syntax_item>
+    <syntax_item>result = ngen.cblocks(..., 'Include', RE, 'Exclude', RE, 'Namespace', NS)</syntax_item>
+    <syntax_item>result = ngen.cblocks(..., 'Build', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>Un en-tete C existant decrivant les fonctions publiques de la bibliotheque.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>Le nom de la bibliotheque de blocs, un identifiant valide.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>Un repertoire existant ; la bibliotheque DESTINATION/NAME y est creee.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Library'</param_name>
+      <param_description>Char ou cellstr. La bibliotheque C qui resout les appels natifs. Une entree avec une extension source (.c/.cc/.cpp/.cxx) est compilee dans le greffon ; toute autre entree (une bibliotheque precompilee .lib/.a/.so/.dll/.dylib) y est liee.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'IncludeDir'</param_name>
+      <param_description>Char ou cellstr. Le ou les repertoires d'inclusion ou l'en-tete se resout. Le repertoire propre de l'en-tete est toujours ajoute.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Include'</param_name>
+      <param_description>Char, une expression reguliere. Ne lier que les fonctions C dont le nom correspond.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Exclude'</param_name>
+      <param_description>Char, une expression reguliere. Ignorer les fonctions C dont le nom correspond.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Char, par defaut ''. Quand non vide, prefixe chaque type de bloc en '&lt;Namespace&gt;_&lt;fonction&gt;' pour que plusieurs bibliotheques coexistent.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logique, par defaut false. Ecraser DESTINATION/NAME quand il existe deja.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logique, par defaut false. N'ecrire rien ; renvoyer les chemins prevus, les blocs qui seraient crees et l'ensemble ignore.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Build'</param_name>
+      <param_description>Logique, par defaut false. Compiler le greffon avec ngen.build apres la generation.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
+      <param_description>Metadonnees preremplies de library.json (voir ngen.blocklib).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Typemap' / 'Directives'</param_name>
+      <param_description>Transmises a ngen.fromheader pour resoudre de facon declarative les types C et les liaisons ambigus.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>Une structure decrivant la bibliotheque generee : library (le repertoire cree), blocks et blockLabels (les types de blocs et les etiquettes de palette crees), skipped (un tableau de structures fonction/raison des fonctions non liees), descriptors, header, report (le rapport ngen.doctor), cmakeFile, et, avec 'Build', artifacts (le chemin du greffon compile).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.cblocks</b> transforme les fonctions C scalaires d'un en-tete en blocs de simulation nflow que l'on peut glisser dans un schema.</p>
+    <p>Chaque fonction C qui est une application scalaire algebrique pure (N entrees scalaires reelles de type double, float, intN, uintN ou logical, renvoyant un scalaire reel) devient un bloc dont le gestionnaire ALGEBRAIC lit les ports d'entree, appelle directement la fonction C native et pilote le port de sortie. Le greffon genere <b>#include</b> l'en-tete (dans un bloc <b>extern "C"</b>) et lie la bibliotheque C, si bien que la simulation appelle le symbole natif.</p>
+    <p>Le verbe compose les autres verbes ngen : <b>ngen.fromheader</b> analyse l'en-tete, l'echafaudage de greffon de <b>ngen.blocklib</b> est reutilise pour library.json, blocks.js et les icones, les gestionnaires d'appel natif sont generes dans <b>&lt;NAME&gt;.cpp</b>, la bibliotheque C est cablee dans le CMake du greffon selon le motif de bibliotheque externe de <b>ngen.extension</b>, et <b>ngen.doctor</b> valide le manifeste.</p>
+    <p>Les fonctions qui ne sont pas une application scalaire simple (un parametre ou un retour pointeur, tableau, chaine, handle opaque ou complexe, ou un retour void) ne peuvent pas s'exprimer comme un bloc scalaire ; elles sont ignorees, et chacune est rapportee avec une raison dans <b>result.skipped</b>.</p>
+    <p>Comme pour les autres verbes d'echafaudage, ngen ne fait que generer l'arborescence ; une chaine d'outils n'est necessaire que pour compiler le greffon (utiliser 'Build', true, ou le CMakeLists.txt genere).</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Generer une bibliotheque de blocs a partir d'un en-tete C (sans chaine d'outils) et la valider. dbl et addd deviennent des blocs ; le noop void est ignore.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_cb_', createGUID(), '.h'];
+filewrite(hdr, {'double dbl(double x);', 'double addd(double a, double b);', 'void noop(int* p);'});
+dest = [tempdir(), 'ngen_cb_dest_', createGUID()];
+mkdir(dest);
+res = ngen.cblocks(hdr, 'mymaths', dest);
+disp(res.blocks);        % {'dbl', 'addd'}
+disp(res.skipped(1).reason);
+disp(ngen.doctor(res.library).ok);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Compiler le greffon avec une bibliotheque C et executer une fonction C dans un schema : un schema qui relie constant(3) a dbl et dbl a toWorkspace donne 6 (necessite une chaine d'outils C/C++).</example_item_description>
+      <example_item_data><![CDATA[res = ngen.cblocks('dbl.h', 'mymaths', dest, ...
+    'Library', 'dbl.c', 'IncludeDir', incdir, 'Build', true);
+% res.artifacts{1} est le greffon compile ; apres NFlow.addlibrarypath(dest),
+% un schema avec un bloc 'dbl' appelle le natif double dbl(double).]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

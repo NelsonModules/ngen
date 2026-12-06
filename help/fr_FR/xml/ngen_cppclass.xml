@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.cppclass</keyword>
+  <short_description>Interfacer une classe C++ dans une classdef Nelson.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'Library', LIB, 'IncludeDir', INC)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'Class', NAMES)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'DryRun', true)</syntax_item>
+    <syntax_item>result = ngen.cppclass(HEADERPATH, MODULE, DESTINATION, 'Build', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>Un en-tête C++ existant déclarant une ou plusieurs classes.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>MODULE</param_name>
+      <param_description>Le nom du module (un identifiant valide) ; également le nom du gateway.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>Un répertoire existant ; le module DESTINATION/MODULE y est créé.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Library'</param_name>
+      <param_description>Chaîne ou cellstr. Chemin(s) de la bibliothèque compilée fournissant l&apos;implémentation de la classe (une bibliothèque statique est le plus simple). À omettre pour une classe uniquement en en-tête.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'IncludeDir'</param_name>
+      <param_description>Chaîne ou cellstr. Répertoire(s) d&apos;en-têtes supplémentaire(s) ; le répertoire de l&apos;en-tête lui-même est toujours ajouté.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Class'</param_name>
+      <param_description>Chaîne ou cellstr. N&apos;interfacer que ces nom(s) de classe ; par défaut toutes les classes de l&apos;en-tête.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Chaîne, '' par défaut. NELSON_NAMESPACE pour les builtins d&apos;enveloppe générés.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logique, faux par défaut. Écrase DESTINATION/MODULE s&apos;il existe déjà.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logique, faux par défaut. N&apos;écrit rien ; retourne seulement le plan, les descripteurs de classe et les descripteurs de gateway.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Build'</param_name>
+      <param_description>Logique, faux par défaut. Exécute ngen.build à la fin (nécessite cmake et un compilateur).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'AutoInstall'</param_name>
+      <param_description>Logique, vrai par défaut. Autorise le préflight clang à exécuter 'pip install libclang' dans le Python configuré lorsque clang.cindex est absent.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
+      <param_description>Métadonnées de module.json préremplies, transmises à ngen.module.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>Une structure avec les champs module, header, classes (les descripteurs par classe : constructeurs/méthodes liés, membres ignorés et pourquoi, destructeur), descriptors (les FUNCTIONS du gateway), shimFile, classdefFiles, externalLibsFile, preflight et (avec 'Build') artifacts.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.cppclass</b> interface la ou les classes C++ publiques déclarées dans un en-tête vers une <b>classdef</b> Nelson. Il compose le pipeline ngen en un seul appel :</p>
+    <p>(1) un préflight clang.cindex (requis : contrairement à ngen.fromheader il n&apos;existe pas d&apos;analyseur C++ en pur Nelson, donc un préflight en échec est une erreur ; le verbe provisionne automatiquement la roue libclang via le Python configuré lorsque c&apos;est autorisé) ; (2) analyse de l&apos;en-tête avec clang ; (3) génération d&apos;un shim <b>extern "C"</b> .cpp (<b>&lt;Class&gt;_new</b> / <b>&lt;Class&gt;_&lt;method&gt;</b> / <b>&lt;Class&gt;_delete</b> appelant new / méthode / delete, chaque corps entouré d&apos;un try/catch pour qu&apos;une exception C++ ne puisse traverser la frontière C) ; (4) squelette ngen.module (builtin) ; (5) ngen.gateway des fonctions du shim, l&apos;objet étant porté comme un handle opaque uint64 avec des arguments/retours scalaires ; (6) une enveloppe classdef handle générée dans <b>functions/@&lt;Class&gt;/&lt;Class&gt;.m</b> ; (7) le répertoire d&apos;en-tête et la bibliothèque d&apos;implémentation câblés dans la compilation du module (external_libs.json, lu par builder.m et ngen.build), et optionnellement ngen.build.</p>
+    <p>La syntaxe Nelson obtenue est <b>obj = Class(args); y = obj.method(x);</b>, et le destructeur C++ s&apos;exécute sur <b>delete(obj)</b> / <b>clear</b>. Les constructeurs et méthodes surchargés sont désambiguïsés par un suffixe numérique sur le builtin du shim ; la classdef distribue par nombre d&apos;arguments et, pour une surcharge de même arité, par la classe des arguments fournis (passez des valeurs typées comme c.area(int32(2)) ou c.area(2.5) pour sélectionner une surcharge).</p>
+    <p><b>Héritage.</b> Une classe dérivant d&apos;une seule base publique non virtuelle lie aussi les méthodes publiques de la base sur l&apos;enveloppe dérivée (le shim les appelle via le pointeur dérivé). L&apos;héritage multiple, une base virtuelle et une base non publique sont rejetés avec une raison ; la classe dérivée lie tout de même ses propres membres.</p>
+    <p><b>STL bornée.</b> std::string et std::vector&lt;T&gt; (T un scalaire numérique réel) sont convertis en paramètres de méthode / constructeur et en retours : un std::string correspond à une chaîne de caractères ligne Nelson, un std::vector&lt;arith&gt; à un vecteur numérique Nelson. Un retour conteneur est porté comme un handle opaque vers une copie sur le tas et relu via des builtins accesseurs ngen_stl_* propres au module (taille, copie des éléments, libération).</p>
+    <p><b>Portée.</b> Liés : une classe (ou plusieurs classes indépendantes) avec des paramètres de constructeur/méthode scalaires par valeur ou STL bornée et un retour scalaire, void ou STL bornée, un héritage public non virtuel simple, un destructeur public, et une qualification de namespace simple. Un membre à la signature non prise en charge est ignoré avec une raison (listée dans result.classes{k}.skipped) ; cela ne fait pas échouer toute la classe.</p>
+    <p><b>Différé</b> (pas encore pris en charge) : templates comme types utilisateur ; surcharges distinguables seulement par des types C++ partageant une même classe Nelson ; héritage multiple / virtuel / non public ; conteneurs STL imbriqués, std::map, itérateurs, pointeurs intelligents, références STL non const, et éléments de std::vector non numériques / complexes / logiques ; paramètres et retours de classe par valeur ; surcharge d&apos;opérateurs ; exceptions en erreurs Nelson (seulement un catch de base retournant une valeur sentinelle nulle) ; méthodes statiques ; et namespaces au-delà de la qualification simple.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Interfacer une petite classe C++ et inspecter la liaison générée (nécessite clang.cindex ; la roue libclang est installée automatiquement dans le Python configuré).</example_item_description>
+      <example_item_data><![CDATA[hdr = [tempdir(), 'counter.hpp'];
+filewrite(hdr, { ...
+  'class Counter {', ...
+  '    int v;', ...
+  'public:', ...
+  '    Counter(int s);', ...
+  '    int next();', ...
+  '    int add(int a, int b);', ...
+  '    ~Counter();', ...
+  '};' });
+dest = [tempdir(), 'ngen_cpp_', createGUID()];
+mkdir(dest);
+r = ngen.cppclass(hdr, 'counterlib', dest);
+disp(r.classes{1}.cpp_class);
+disp({r.descriptors.NELSON_NAME});]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Interfacer, compiler et piloter une classe réelle depuis Nelson (nécessite cmake et un compilateur C++ ; à titre indicatif).</example_item_description>
+      <example_item_data><![CDATA[r = ngen.cppclass('counter.hpp', 'counterlib', tempdir(), ...
+    'Library', 'build/Release/counter.lib', ...
+    'Build', true);
+addmodule(r.module, 'counterlib');
+c = Counter(int32(41));
+c.next()                  % 42
+c.add(int32(2), int32(3)) % 5
+delete(c)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

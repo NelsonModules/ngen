@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.mexmodule</keyword>
+  <short_description>Scaffold a MEX project (a C mexFunction + build wiring).</short_description>
+  <syntax>
+    <syntax_item>result = ngen.mexmodule(NAME, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.mexmodule(NAME, DESTINATION, 'Build', true)</syntax_item>
+    <syntax_item>result = ngen.mexmodule(NAME, DESTINATION, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>The MEX function name (a valid identifier).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>An existing directory the project directory (DESTINATION/NAME) is created in.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Build</param_name>
+      <param_description>A logical (default false). Compile the MEX now with Nelson's mex(), after ensuring a compiler (configuremsvc on Windows). Skipped and reported when no compiler is available. Generation needs no compiler.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Force / DryRun</param_name>
+      <param_description>Force (default false) overwrites an existing project directory; DryRun (default false) returns the planned file list and writes nothing.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Author / License / Description / Version</param_name>
+      <param_description>File-header metadata written into the generated source.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields: name, project (directory), source (the '&lt;NAME&gt;.c' path), buildScript (the 'build_&lt;NAME&gt;.m' path), files (created / planned paths), dryRun, built (logical), artifact (the built MEX binary path), mexext and summary.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.mexmodule</b> scaffolds a MEX project (a C source with a <b>mexFunction</b> entry point plus the build wiring) so that ngen can bootstrap a MEX-based Nelson function built with Nelson's own <b>mex</b> command (module mex). The generated project is a working, runnable starting point (a trivial "add two real double scalars" mexFunction) the user replaces with their own body.</p>
+    <p>A directory DESTINATION/NAME is created holding <b>&lt;NAME&gt;.c</b> (the mexFunction source + a TODO), <b>build_&lt;NAME&gt;.m</b> (a build script that compiles it with mex(...), guarding the Windows compiler setup, and addpath()s the result) and <b>README.md</b>.</p>
+    <p>With <b>'Build', true</b> the MEX is compiled immediately: ngen ensures a compiler (configuremsvc on Windows), runs mex() and returns the built binary path; if no compiler is available, this step is skipped. The generation itself never needs a compiler.</p>
+    <p>The template is a basic scalar mexFunction (the full standard mxArray API is available to the user in the generated source). ngen.mexmodule only bootstraps the project; it does not generate arbitrary MX marshalling, which the user writes.</p>
+  </description>
+  <used_function>mex, mexext, havecompiler, configuremsvc</used_function>
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold and build a trivial MEX, then call it (needs a C compiler).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = tempdir();
+r = ngen.mexmodule('myadd', dest, 'Build', true);
+if r.built
+  addpath(r.project);
+  y = myadd(2, 3)   % 5 with the template body
+end]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${mex}mex">mex</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.rustcrate">ngen.rustcrate</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

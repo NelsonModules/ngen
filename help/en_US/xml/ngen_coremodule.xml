@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.coremodule</keyword>
+  <short_description>Scaffold an internal Nelson module and wire it into the build.</short_description>
+  <syntax>
+    <syntax_item>created = ngen.coremodule(NAME, NELSON_ROOT)</syntax_item>
+    <syntax_item>created = ngen.coremodule(NAME, NELSON_ROOT, 'Kind', 'macro')</syntax_item>
+    <syntax_item>created = ngen.coremodule(NAME, NELSON_ROOT, 'Kind', 'builtin')</syntax_item>
+    <syntax_item>created = ngen.coremodule(NAME, NELSON_ROOT, 'Core', true)</syntax_item>
+    <syntax_item>planned = ngen.coremodule(NAME, NELSON_ROOT, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>The module name, a valid identifier.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>NELSON_ROOT</param_name>
+      <param_description>An existing Nelson source tree (a directory that contains modules/CMakeLists.txt). The module is created in NELSON_ROOT/modules/NAME.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Kind'</param_name>
+      <param_description>Profile, default 'macro'. 'macro' is a pure-.m internal module; 'builtin' adds a C++ builtin layer with a sample builtin and a hand-maintained Windows project.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Core'</param_name>
+      <param_description>Logical, default false. true wires the module as a core (always built) module; false wires it as an optional (WITHOUT_&lt;NAME&gt;_MODULE gated) module.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logical, default false. Overwrite an existing target and tolerate an already-wired name.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logical, default false. Write nothing; return a cellstr of the module-tree paths that would be created.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'TemplateDir'</param_name>
+      <param_description>Char, default ''. A user template tree that overrides the embedded coremodule template of the matching kind.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author'</param_name>
+      <param_description>Char, default ''. When non-empty, add an "author" field to the generated module.json.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'License'</param_name>
+      <param_description>Char, default 'LGPL-3.0-or-later'. An SPDX license identifier written to module.json and to every generated file-header SPDX line.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Description'</param_name>
+      <param_description>Char, default the template text. The module.json description.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Version'</param_name>
+      <param_description>Char, default '1.0.0'. The module.json version and the NAME_version() return value.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>created</param_name>
+      <param_description>The created module path NELSON_ROOT/modules/NAME, or, with 'DryRun', a cellstr of the planned paths. Optional output.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.coremodule</b> scaffolds an internal Nelson module inside the Nelson source tree and wires it into the Nelson build. Unlike ngen.module, which produces a self-contained external module, the module generated here is part of Nelson itself.</p>
+    <p>Its boilerplate uses nelsonroot() and the two-argument modulepath. The verb also edits four authoritative build files idempotently: modules/CMakeLists.txt, CMake/OptionsConfig.cmake, modules/modules.m.in and modules/modules.iss.</p>
+    <p>The CMake wiring is the authoritative, cross-platform build and is always applied. The hand-maintained Windows NelSon.sln is not edited automatically; for a builtin profile the verb prints the single manual step to add the generated project to the solution.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Preview the paths for an internal module against a temporary Nelson tree, writing nothing.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[root = [tempdir(), 'ngen_core_', createGUID()];
+mkdir([root, '/modules']);
+filewrite([root, '/modules/CMakeLists.txt'], '# placeholder Nelson tree');
+planned = ngen.coremodule('mytoolbox', root, 'DryRun', true);
+disp(numel(planned));
+rmdir(root, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.templates">ngen.templates</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.build</keyword>
+  <short_description>Compiler un module ou un greffon généré avec la chaîne de compilation détectée.</short_description>
+  <syntax>
+    <syntax_item>artifacts = ngen.build(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>Un répertoire existant contenant un module builtin généré ou un greffon nflow. Le genre est détecté automatiquement depuis library.json ("native") ou module.json ("builtin": true).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>artifacts</param_name>
+      <param_description>Un cellstr du ou des chemins des artefacts compilés. Sortie optionnelle.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.build</b> détecte la chaîne de compilation et compile un module ou un greffon généré. Il constitue l'étape de compilation entre la génération du code et le chargement du module.</p>
+    <p>Un library.json avec un champ "native" non vide est compilé comme greffon nflow ; sinon un module.json avec "builtin": true est compilé comme module builtin ; sinon ngen:nothingToBuild est levé.</p>
+    <p>Un module builtin est compilé comme par son builder.m généré : dlgetnelsonincludes et dlgetnelsonlibraries fournissent le SDK Nelson, la macro Nelson dlgeneratemake génère le CMakeLists.txt dans build/ et dlmake compile toutes les sources C/C++ de src/cpp et builtin/cpp. Aucun CMakeLists.txt n&apos;est livré dans le module : il est généré à chaque compilation. Un external_libs.json optionnel (écrit par ngen.extension et ngen.cppclass) ajoute des répertoires d&apos;en-têtes et des bibliothèques tierces. ngen.build recompile toujours et copie la bibliothèque gateway dans builtin/. Un module builtin sans source native lève ngen:nothingToBuildNoNativeSources.</p>
+    <p>ngen.build nécessite cmake (dans le PATH ou à l&apos;emplacement d&apos;installation Windows standard), un compilateur C/C++ configuré pour Nelson (havecompiler()) et les bibliothèques du SDK Nelson. Lorsque la chaîne de compilation est absente, il lève une erreur dont l&apos;identifiant commence par ngen:toolchainNotFound.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Créer un module builtin, le remplir et le compiler (nécessite cmake et un compilateur ; à titre indicatif).</example_item_description>
+      <example_item_data><![CDATA[created = ngen.module('mymod', tempdir(), 'Kind', 'builtin', 'Force', true);
+% ... écrire les sources natives et exécuter ngen.gateway(FUNCTIONS, created) ...
+artifacts = ngen.build(created)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

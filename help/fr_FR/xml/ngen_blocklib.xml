@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.blocklib</keyword>
+  <short_description>Créer une bibliothèque de blocs greffon pour nflow.</short_description>
+  <syntax>
+    <syntax_item>created = ngen.blocklib(NAME, DESTINATION)</syntax_item>
+    <syntax_item>created = ngen.blocklib(NAME, DESTINATION, 'Force', true)</syntax_item>
+    <syntax_item>planned = ngen.blocklib(NAME, DESTINATION, 'DryRun', true)</syntax_item>
+    <syntax_item>created = ngen.blocklib(NAME, DESTINATION, 'Blocks', SPEC)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>Le nom de la bibliothèque, un identifiant valide.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>Un répertoire existant ; la bibliothèque DESTINATION/NAME y est créée.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logique, faux par défaut. Écrase DESTINATION/NAME s&apos;il existe déjà au lieu de lever ngen:targetAlreadyExists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logique, faux par défaut. N&apos;écrit rien ; retourne un cellstr des chemins qui seraient créés.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Blocks'</param_name>
+      <param_description>Une spécification de plusieurs blocs : un tableau de structures (un élément par bloc) ou le chemin d&apos;un fichier JSON contenant un tableau de spécifications de blocs. Chaque spécification accepte type, label, inputs, outputs, params, phases, formula et state. Si elle est omise, la bibliothèque livre un unique bloc Gain exemple.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'TemplateDir'</param_name>
+      <param_description>Chaîne, '' par défaut. Une arborescence de modèles utilisateur qui remplace le modèle nflow embarqué.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author'</param_name>
+      <param_description>Chaîne, '' par défaut. Si non vide, ajoute un champ "author" au library.json généré.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'License'</param_name>
+      <param_description>Chaîne, 'LGPL-3.0-or-later' par défaut. Un identifiant de licence SPDX écrit dans library.json et dans chaque ligne SPDX d'en-tête de fichier générée.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Description'</param_name>
+      <param_description>Chaîne, le texte du modèle par défaut. Le champ comment du library.json.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Version'</param_name>
+      <param_description>Chaîne, '1.0.0' par défaut. La version du library.json.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>created</param_name>
+      <param_description>Le chemin de la bibliothèque créée DESTINATION/NAME, ou, avec 'DryRun', un cellstr des chemins prévus. Sortie optionnelle.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.blocklib</b> crée une bibliothèque de blocs greffon pour nflow. Ce n&apos;est pas un module Nelson classique (il n&apos;y a ni module.json ni loader.m) : c&apos;est un greffon en bibliothèque partagée chargé à l&apos;exécution par nflow via l&apos;ABI C déclaré dans BlockPlugin.h.</p>
+    <p>Sans option, la bibliothèque livre un unique bloc Gain algébrique exemple. Passez 'Blocks' pour générer plusieurs blocs ; chaque spécification de bloc peut porter une formule scalaire sur ses entrées, ses paramètres et les dt et t de simulation, qui pilote le gestionnaire de simulation généré et les modèles de génération de code C et Rust.</p>
+    <p>ngen ne fait que créer l&apos;arborescence ; il ne compile pas les sources générées. Utilisez ngen.build (ou le CMakeLists.txt généré) pour compiler le greffon.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Créer la bibliothèque par défaut à un seul bloc Gain et la valider.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_blocklib_', createGUID()];
+mkdir(dest);
+created = ngen.blocklib('mylib', dest);
+report = ngen.doctor(created)
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Générer une bibliothèque de deux blocs pilotés par formule depuis une spécification.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_blocklib_multi_', createGUID()];
+mkdir(dest);
+spec(1) = struct('type', 'scale', 'label', 'Scale', 'params', struct('gain', 2), ...
+                 'phases', {{'ALGEBRAIC'}}, 'formula', 'gain * in0');
+spec(2) = struct('type', 'bias', 'label', 'Bias', 'params', struct('offset', 1), ...
+                 'phases', {{'ALGEBRAIC'}}, 'formula', 'in0 + offset');
+created = ngen.blocklib('mylib', dest, 'Blocks', spec);
+report = ngen.doctor(created);
+disp(report.ok);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.cblocks">ngen.cblocks</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.templates">ngen.templates</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

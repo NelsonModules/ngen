@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.extension</keyword>
+  <short_description>Wrap a whole C library into a complete builtin module.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.extension(HEADERPATH, NAME, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.extension(HEADERPATH, NAME, DESTINATION, 'Library', LIB, 'IncludeDir', INC)</syntax_item>
+    <syntax_item>result = ngen.extension(HEADERPATH, NAME, DESTINATION, 'Namespace', NS)</syntax_item>
+    <syntax_item>result = ngen.extension(HEADERPATH, NAME, DESTINATION, 'DryRun', true)</syntax_item>
+    <syntax_item>result = ngen.extension(HEADERPATH, NAME, DESTINATION, 'Build', true)</syntax_item>
+    <syntax_item>result = ngen.extension(HEADERPATH, NAME, DESTINATION, 'ObjectApi', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>An existing C header describing the library&apos;s public functions.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>The module name (a valid identifier); also the gateway name.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>An existing directory; the module DESTINATION/NAME is created inside it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Library'</param_name>
+      <param_description>Char or cellstr. Path(s) to the external library to link. A static library is simplest.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'IncludeDir'</param_name>
+      <param_description>Char or cellstr. Include dir(s) where HEADERPATH resolves.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Char, default ''. NELSON_NAMESPACE for every generated builtin.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logical, default false. Overwrite DESTINATION/NAME if it already exists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logical, default false. Write nothing; return the planned paths and the draft descriptors only.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Build'</param_name>
+      <param_description>Logical, default false. Run ngen.build at the end (requires cmake and a compiler).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
+      <param_description>Prefilled-metadata options passed through to ngen.module: 'Author' (default '', adds a module.json "author" when non-empty), 'License' (SPDX id, default 'LGPL-3.0-or-later'), 'Description' (default the template text) and 'Version' (default '1.0.0').</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Typemap' / 'Directives'</param_name>
+      <param_description>Passed through to ngen.fromheader. 'Typemap' is a user type-name to ngen TYPE registry (a struct or a JSON file); 'Directives' is the SWIG <b>.i</b> analog (rename / ignore / mode / dimensions / typemap / calling / namespace / module) that resolves the draft ambiguities declaratively. Together they let a documented and directed header bind cleanly end to end: draft once, write a directives file, then ngen.extension produces a correct module with no TODO. See <b>ngen.fromheader</b> for the full schema.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'ObjectApi'</param_name>
+      <param_description>Logical or struct, default false. When true, after generating the flat opaque-handle builtins ngen.extension detects the create / use / free classes in the API (the <b>Foo* create(); int use(Foo*); void free(Foo*)</b> pattern) and emits, for each handle type T, a <b>classdef T &lt; handle</b> facade in functions/@T/T.m: <b>obj = T(args)</b> calls the create builtin and stores the uint64 handle, <b>obj.method(x)</b> forwards to the flat builtin with the handle spliced at its native argument position, and <b>delete(obj)</b> calls the destroy builtin (RAII, guarded against a double free). A function that touches no handle stays flat; a class with a constructor but no destructor still binds (a warning notes it has no auto-free). The flat builtins are still generated and callable; the facade is added alongside them. Pass a struct instead of true to steer detection: <b>.role.&lt;cfunc&gt;</b> forces a role ('ctor' / 'method' / 'dtor' / 'flat'), <b>.method.&lt;cfunc&gt;</b> names a method, <b>.class.&lt;key&gt;</b> renames a class.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields module, descriptors, todos, warnings, stubs, header and (depending on the options) plannedPaths, externalLibsFile, todoFile and artifacts. With 'ObjectApi' it also carries classes (the per-class report: name, handle_type, constructors, methods and destructor), classdefFiles (the generated functions/@T/T.m paths), flatFunctions (what stayed flat), classification (the per-function role report) and objectApiWarnings.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.extension</b> wraps a whole third-party C library into a complete Nelson builtin module by composing the other verbs in one call.</p>
+    <p>The pipeline is ngen.fromheader (draft descriptors) then ngen.module ('Kind', 'builtin') then ngen.gateway (wrapper and gateway sources), then it wires the external library into the module build (external_libs.json, read by the generated builder.m and by ngen.build), and optionally runs ngen.build.</p>
+    <p>The result is a draft: because a C header does not encode input/output intent or array dimensions, confirm the MODE and DIMENSION_* markers listed in result.todos (and in the written &lt;NAME&gt;.todo.md) before relying on the binding. For a clean header of unambiguous scalar prototypes, result.todos is empty and the binding is ready as is.</p>
+    <p>A library built around an opaque handle (a create / use / free API whose handle is a forward-declared struct pointer, <b>typedef struct Ctx Ctx; Ctx* ctx_new(int); int ctx_next(Ctx*); void ctx_free(Ctx*);</b>) binds end to end: the handle crosses the ABI as the raw pointer and is a uint64 scalar in Nelson (see ngen.gateway), so no MODE/DIMENSION ambiguity and no hand-written shim. Hold the handle returned by the constructor, pass it to the using functions, and pass it to the destructor when done.</p>
+    <p>With <b>'ObjectApi', true</b> the same flat handle library is exposed as a Nelson object: ngen.extension detects the create / use / free classes and emits a <b>classdef T &lt; handle</b> facade next to the flat builtins, so instead of passing a raw uint64 handle you write <b>o = Ctx(41); o.set(7); o.get()</b>. Each function is classified as a constructor (returns a T handle and takes no T handle), a destructor (takes a T handle and its C name matches free / destroy / close / release / delete / dispose) or a method (takes a T handle); a function with no handle stays flat. The generated <b>delete</b> method frees the native resource through the destroy builtin and nulls the handle, so <b>delete(obj)</b> is a deterministic, double-free-safe free (RAII). Note: in the current interpreter <b>clear obj</b> does not synchronously invoke the destructor, so call <b>delete(obj)</b> to release the native resource at a known point.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Preview the extension pipeline without a toolchain using 'DryRun'.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_ext_', createGUID(), '.h'];
+filewrite(hdr, 'int myadd(int a, int b);');
+dest = [tempdir(), 'ngen_ext_dest_', createGUID()];
+mkdir(dest);
+result = ngen.extension(hdr, 'myextmod', dest, 'DryRun', true);
+disp(result.module);
+disp(result.descriptors(1).NELSON_NAME);
+delete(hdr);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Bind and build a real library (needs cmake and a C compiler; illustrative).</example_item_description>
+      <example_item_data><![CDATA[result = ngen.extension('myext.h', 'myextmod', tempdir(), ...
+    'Library', 'build/Release/myext.lib', ...
+    'IncludeDir', 'include', ...
+    'Build', true);]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>'ObjectApi': detect the classes of a flat C handle API and emit a classdef facade (generation only; no toolchain).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_oa_', createGUID(), '.h'];
+filewrite(hdr, { ...
+  'typedef struct Ctx Ctx;', ...
+  'Ctx* ctx_create(int seed);', ...
+  'int ctx_get(Ctx* c);', ...
+  'void ctx_set(Ctx* c, int v);', ...
+  'void ctx_destroy(Ctx* c);' });
+dest = [tempdir(), 'ngen_oa_dest_', createGUID()];
+mkdir(dest);
+result = ngen.extension(hdr, 'ctxmod', dest, 'ObjectApi', true);
+disp(result.classes{1}.name);            % Ctx
+disp(result.classes{1}.hasDestructor);   % true (RAII auto-free)
+disp(result.classdefFiles{1});           % .../functions/@Ctx/Ctx.m
+delete(hdr);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>After 'ObjectApi' + 'Build' and addmodule, drive the object (needs cmake and a C compiler; illustrative).</example_item_description>
+      <example_item_data><![CDATA[o = Ctx(int32(41));   % ctx_create, stores a uint64 handle
+o.set(int32(7));      % ctx_set(handle, 7)
+o.get()               % ctx_get(handle) -> 7
+delete(o);            % RAII: ctx_destroy(handle) frees the native object]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>'Typemap' and 'Directives' pass-through options threaded to ngen.fromheader, so a directed header binds cleanly end to end.</history_description>
+    </history_item>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>'ObjectApi' option: detect the create / use / free classes of an opaque-handle C API and emit a 'classdef T &lt; handle' facade with RAII auto-free.</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

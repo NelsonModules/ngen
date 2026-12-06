@@ -1,0 +1,19 @@
+{
+  "module": "@NGEN_NAME@",
+  "title": "@NGEN_NAME@",
+  "version": "@NGEN_VERSION@",@NGEN_AUTHOR_FIELD@
+  "summary": "@NGEN_NAME@ builtin module for Nelson.",
+  "description": "@NGEN_DESCRIPTION@",
+  "license": "@NGEN_LICENSE@",
+  "builtin": true,
+  "platforms": [
+    "all"
+  ],
+  "nelson": ">=2.0.0",
+  "dependencies": {},
+  "keywords": [
+    "nelson",
+    "@NGEN_NAME@",
+    "builtin"
+  ]
+}

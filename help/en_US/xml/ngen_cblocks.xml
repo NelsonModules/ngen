@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.cblocks</keyword>
+  <short_description>Turn native C functions into nflow simulation blocks.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.cblocks(HEADERPATH, NAME, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.cblocks(HEADERPATH, NAME, DESTINATION, 'Library', LIB, 'IncludeDir', INC)</syntax_item>
+    <syntax_item>result = ngen.cblocks(..., 'Include', RE, 'Exclude', RE, 'Namespace', NS)</syntax_item>
+    <syntax_item>result = ngen.cblocks(..., 'Build', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>HEADERPATH</param_name>
+      <param_description>An existing C header describing the library public functions.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>The block plugin library name, a valid identifier.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>An existing directory; the library DESTINATION/NAME is created inside it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Library'</param_name>
+      <param_description>Char or cellstr. The C library that makes the native calls resolve. An entry with a source extension (.c/.cc/.cpp/.cxx) is compiled into the plugin; any other entry (a prebuilt .lib/.a/.so/.dll/.dylib) is linked into it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'IncludeDir'</param_name>
+      <param_description>Char or cellstr. Include directory or directories where the header resolves. The header own directory is always added.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Include'</param_name>
+      <param_description>Char, a regexp. Bind only C functions whose name matches.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Exclude'</param_name>
+      <param_description>Char, a regexp. Skip C functions whose name matches.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Namespace'</param_name>
+      <param_description>Char, default ''. When non-empty, prefix every block type as '&lt;Namespace&gt;_&lt;function&gt;' so several libraries can coexist.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Force'</param_name>
+      <param_description>Logical, default false. Overwrite DESTINATION/NAME when it already exists.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'DryRun'</param_name>
+      <param_description>Logical, default false. Write nothing; return the planned paths, the blocks that would be created and the skipped set.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Build'</param_name>
+      <param_description>Logical, default false. Compile the plugin with ngen.build after generating it.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
+      <param_description>Prefilled library.json metadata (see ngen.blocklib).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Typemap' / 'Directives'</param_name>
+      <param_description>Passed through to ngen.fromheader to resolve ambiguous C types and bindings declaratively.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct describing the generated library: library (the created directory), blocks and blockLabels (the block types and palette labels created), skipped (a struct array function/reason of the functions not bound), descriptors, header, report (the ngen.doctor report), cmakeFile, and, with 'Build', artifacts (the built plugin library path).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.cblocks</b> turns the scalar C functions of a header into nflow simulation blocks that can be dragged into a diagram.</p>
+    <p>Each C function that is a pure algebraic scalar map (N real scalar inputs of type double, float, intN, uintN or logical, returning one real scalar) becomes a block whose ALGEBRAIC handler reads the input ports, calls the native C function directly and drives the output port. The generated plugin <b>#includes</b> the header (in an <b>extern "C"</b> block) and links the C library, so the simulation calls the native symbol.</p>
+    <p>The verb composes the other ngen verbs: <b>ngen.fromheader</b> parses the header, the <b>ngen.blocklib</b> plugin scaffolding is reused for library.json, blocks.js and icons, the native-call handlers are generated into <b>&lt;NAME&gt;.cpp</b>, the C library is wired into the plugin CMake with the <b>ngen.extension</b> external-library pattern, and <b>ngen.doctor</b> validates the manifest.</p>
+    <p>Functions that are not a simple scalar map (a pointer, array, string, opaque-handle or complex parameter or return, or a void return) cannot be expressed as a scalar block; they are skipped, and each one is reported with a reason in <b>result.skipped</b>.</p>
+    <p>As with the other scaffolding verbs, ngen only generates the tree; a toolchain is needed only to compile the plugin (use 'Build', true, or the generated CMakeLists.txt).</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Generate a block plugin library from a C header (no toolchain needed) and validate it. dbl and addd become blocks; the void noop is skipped.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[hdr = [tempdir(), 'ngen_cb_', createGUID(), '.h'];
+filewrite(hdr, {'double dbl(double x);', 'double addd(double a, double b);', 'void noop(int* p);'});
+dest = [tempdir(), 'ngen_cb_dest_', createGUID()];
+mkdir(dest);
+res = ngen.cblocks(hdr, 'mymaths', dest);
+disp(res.blocks);        % {'dbl', 'addd'}
+disp(res.skipped(1).reason);
+disp(ngen.doctor(res.library).ok);
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Compile the plugin against a C library and run a C function inside a diagram: a diagram that connects constant(3) to dbl and dbl to toWorkspace outputs 6 (needs a C/C++ toolchain).</example_item_description>
+      <example_item_data><![CDATA[res = ngen.cblocks('dbl.h', 'mymaths', dest, ...
+    'Library', 'dbl.c', 'IncludeDir', incdir, 'Build', true);
+% res.artifacts{1} is the built plugin; after NFlow.addlibrarypath(dest),
+% a diagram with a 'dbl' block calls the native double dbl(double).]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

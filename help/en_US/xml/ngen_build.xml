@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.build</keyword>
+  <short_description>Compile a generated module or plugin with the detected toolchain.</short_description>
+  <syntax>
+    <syntax_item>artifacts = ngen.build(MODULEDIR)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>MODULEDIR</param_name>
+      <param_description>An existing directory holding a generated builtin module or nflow plugin. The kind is auto-detected from library.json ("native") or module.json ("builtin": true).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>artifacts</param_name>
+      <param_description>A cellstr of the built artifact path(s). Optional output.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.build</b> detects the toolchain and compiles a generated module or plugin. It is the compile step between code generation and loading the module.</p>
+    <p>A library.json with a non-empty "native" field is built as an nflow plugin; otherwise a module.json with "builtin": true is built as a builtin module; otherwise ngen:nothingToBuild is raised.</p>
+    <p>A builtin module is built like its generated builder.m: dlgetnelsonincludes and dlgetnelsonlibraries give the Nelson SDK, the Nelson macro dlgeneratemake generates the CMakeLists.txt in build/ and dlmake compiles every C/C++ source of src/cpp and builtin/cpp. No CMakeLists.txt is shipped in the module: it is generated at each build. An optional external_libs.json (written by ngen.extension and ngen.cppclass) adds third-party include directories and libraries. ngen.build always rebuilds and copies the gateway library to builtin/. A builtin module with no native source yet raises ngen:nothingToBuildNoNativeSources.</p>
+    <p>ngen.build requires cmake (on PATH or the standard Windows install location), a C/C++ compiler configured for Nelson (havecompiler()) and the Nelson SDK libraries. When the toolchain is absent it raises an error whose identifier starts with ngen:toolchainNotFound.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Scaffold a builtin module, fill it and compile it (needs cmake and a compiler; illustrative).</example_item_description>
+      <example_item_data><![CDATA[created = ngen.module('mymod', tempdir(), 'Kind', 'builtin', 'Force', true);
+% ... author native sources and run ngen.gateway(FUNCTIONS, created) ...
+artifacts = ngen.build(created)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.blocklib">ngen.blocklib</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

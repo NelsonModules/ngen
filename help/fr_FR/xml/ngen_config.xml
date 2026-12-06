@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.config</keyword>
+  <short_description>Lire, definir et reinitialiser les preferences ngen.</short_description>
+  <syntax>
+    <syntax_item>s = ngen.config()</syntax_item>
+    <syntax_item>v = ngen.config('get', KEY)</syntax_item>
+    <syntax_item>ngen.config('set', KEY, VALUE)</syntax_item>
+    <syntax_item>ngen.config('reset')</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>KEY</param_name>
+      <param_description>une chaine de caracteres : l'une des cles connues <b>Author</b>, <b>License</b>, <b>Nelson</b>, <b>Kind</b> ou <b>Registry</b> (insensible a la casse).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>VALUE</param_name>
+      <param_description>une chaine de caracteres : la valeur a enregistrer ; une valeur vide supprime la cle.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>s</param_name>
+      <param_description>une structure avec les cles enregistrees et leurs valeurs (vide lorsque rien n'est configure).</param_description>
+    </param_output_item>
+    <param_output_item>
+      <param_name>v</param_name>
+      <param_description>la valeur enregistree pour KEY, ou la chaine vide lorsqu'elle n'est pas definie.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.config</b> enregistre les preferences utilisateur persistantes de ngen dans un petit fichier JSON situe dans le repertoire de preferences de Nelson (<b>prefdir()/ngen_config.json</b>). Chaque acces est protege : un fichier absent ou corrompu est traite comme vide et ne provoque jamais d'erreur.</p>
+    <p>Ces preferences preremplissent les verbes de generation (<b>ngen.module</b>, <b>ngen.coremodule</b>, <b>ngen.newmodule</b>, <b>ngen.extension</b>, <b>ngen.wrap</b>, <b>ngen.addmacro</b>) : une valeur configuree complete une option laissee vide par l'appelant. Un argument explicite est toujours prioritaire sur la valeur configuree. Lorsqu'une cle n'est pas definie, la valeur par defaut integree au verbe s'applique.</p>
+    <p>Cles connues : <b>Author</b> (ligne d'auteur par defaut pour module.json et les en-tetes de fichier), <b>License</b> (identifiant de licence SPDX par defaut), <b>Nelson</b> (plage de versions Nelson requise par defaut, par exemple <b>&gt;=2.0.0</b>), <b>Kind</b> (type de module par defaut, <b>macro</b> ou <b>builtin</b>) et <b>Registry</b> (URL du registre de paquets utilisee lors de la publication).</p>
+    <p>La variable d'environnement <b>NGEN_CONFIG_FILE</b>, lorsqu'elle est definie, remplace l'emplacement du fichier de configuration (utile pour isoler les tests ou forcer une configuration vide).</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Definir un auteur et une licence par defaut, puis generer un module qui en herite.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[ngen.config('set', 'Author', 'Jane Doe');
+ngen.config('set', 'License', 'BSD-3-Clause');
+m = ngen.module('mymod', tempdir());
+ngen.info(m)
+ngen.config('reset')]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.newmodule">ngen.newmodule</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.info">ngen.info</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>en_US</language>
+  <keyword>ngen.fmu</keyword>
+  <short_description>Import an FMU as an nflow block by delegating to the native FMU support.</short_description>
+  <syntax>
+    <syntax_item>result = ngen.fmu(FMUPATH)</syntax_item>
+    <syntax_item>result = ngen.fmu(FMUPATH, 'Name', NAME)</syntax_item>
+    <syntax_item>result = ngen.fmu(FMUPATH, 'LibraryFile', FILE)</syntax_item>
+    <syntax_item>result = ngen.fmu(FMUPATH, 'ToBlock', false)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>FMUPATH</param_name>
+      <param_description>A path to a '.fmu' archive or an already-extracted FMU directory.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Name</param_name>
+      <param_description>The block label / library title base (default: the FMU model identifier). Threaded to fmuToBlock.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>LibraryFile</param_name>
+      <param_description>When given, also write a one-block library.json to this path (via fmuToBlock); the path is echoed in result.library.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>LibraryId</param_name>
+      <param_description>The library id for that library.json (default 'user.&lt;name&gt;').</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>IconDir</param_name>
+      <param_description>Directory to extract the FMU icon (model.png) into.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>ToBlock</param_name>
+      <param_description>A logical (default true). Also build the nflow block; when false only fmiInfo runs (inspect the FMU without forming a block).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DryRun</param_name>
+      <param_description>A logical (default false). Validate the target shape and report the delegation plan; call neither fmiInfo nor fmuToBlock.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>A struct with fields: target, info (the fmiInfo struct), block (the fmuToBlock manifest), library (the written library.json path, or ''), valid (logical, a well-formed 'fmu' block was produced), dryRun and summary.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.fmu</b> turns an FMU into a native nflow block by delegating to the built-in FMU import of Nelson (module <b>nflow_fmi</b>): it validates the target, reads the model description with <b>fmiInfo</b> and produces the block with <b>fmuToBlock</b>.</p>
+    <p>ngen does not parse or simulate FMI itself; this is done by the native FMI support of Nelson. This verb validates the target and calls that support, so an FMU is handled by the same ngen workflow as a C header (<b>ngen.wrap</b> / <b>ngen.extension</b>) or a Rust crate (<b>ngen.rustcrate</b>): ngen is given a target and returns a usable result. The produced block is an <b>fmu</b> block that simulates through the existing FMI path; the simulation engine is not modified.</p>
+    <p>Importing an FMU requires the <b>nflow_fmi</b> module (it ships with Nelson); when it is not loaded, ngen.fmu raises <b>ngen:moduleRequired</b>. A non-FMU target raises <b>ngen:unsupportedTarget</b> and a missing file <b>ngen:existingFileExpected</b>. With <b>'DryRun'</b> only the target shape is validated and the delegation plan reported.</p>
+  </description>
+  <used_function>fmiInfo, fmuToBlock</used_function>
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Import an FMU shipped with Nelson into an nflow block (requires nflow_fmi).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[fmu = [modulepath('nflow_fmi', 'root'), '/examples/BouncingBall.fmu'];
+if isfile(fmu)
+  r = ngen.fmu(fmu);
+  disp(r.block.type);
+  disp(char(r.info.fmiVersion));
+end]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${nflow_fmi}fmuToBlock">fmuToBlock</link></see_also_item>
+    <see_also_item><link linkend="${nflow_fmi}fmiInfo">fmiInfo</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.wrap">ngen.wrap</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

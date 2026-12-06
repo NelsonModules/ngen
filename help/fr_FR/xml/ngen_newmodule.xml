@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.newmodule</keyword>
+  <short_description>Cree un module Nelson complet, avec un assistant graphique ou depuis des options.</short_description>
+  <syntax>
+    <syntax_item>ngen.newmodule()</syntax_item>
+    <syntax_item>result = ngen.newmodule()</syntax_item>
+    <syntax_item>result = ngen.newmodule('Gui', false, 'Destination', D, 'Name', N)</syntax_item>
+    <syntax_item>result = ngen.newmodule(..., 'Kind', 'builtin', 'License', L, 'Version', V)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>'Gui'</param_name>
+      <param_description>Logique, vrai par defaut. Si vrai, ouvre un assistant graphique (un formulaire uifigure) qui recueille les champs, montre un apercu du module.json et cree le module apres confirmation. Si faux, cree directement le module a partir des options, sans dialogue (utilisable dans un script et la ou aucun affichage n'est disponible).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Destination'</param_name>
+      <param_description>Le repertoire parent existant qui contiendra le nouveau module (cree dans DESTINATION/NAME).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Name'</param_name>
+      <param_description>Le nom du module, un identifiant valide.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Title', 'Summary', 'Version', 'Nelson', 'License', 'Kind'</param_name>
+      <param_description>Champs du manifeste. 'Title' vaut par defaut le nom, 'Summary' le titre, 'Version' 1.0.0, 'Nelson' (la plage Nelson supportee) '&gt;=2.0.0', 'License' l'identifiant SPDX MIT, 'Kind' 'macro' ('builtin' ajoute une couche C++).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Platforms', 'Keywords', 'Dependencies'</param_name>
+      <param_description>'Platforms' et 'Keywords' acceptent un cellstr ou une liste separee par des virgules ; 'Platforms' vaut all par defaut. 'Dependencies' accepte une struct qui associe une contrainte a chaque nom, ou une liste de paires nom=contrainte separees par des virgules.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Author', 'Force'</param_name>
+      <param_description>'Author' renseigne l'auteur du manifeste. 'Force' (faux par defaut) ecrase un repertoire de module existant.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'I18n'</param_name>
+      <param_description>Logique, faux par defaut. Si vrai, cree le module pret a etre localise (l'option 'I18n' de ngen.module) : les scripts etc recoivent les blocs i18nHelpers register/unregister optionnels et des ebauches de catalogues vides sont semees, pretes pour ngen.i18n. Dans l'assistant, c'est la case Localizable (i18n).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>Une struct avec les champs 'created' (logique), 'path' (le repertoire du module cree), 'manifest' (le contenu du module.json) et 'warnings' (conseils de bonne pratique). En cas d'annulation, 'created' vaut faux.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.newmodule</b> cree un module Nelson complet : toute l'arborescence, le loader, les scripts etc, les squelettes d'aide et de tests (et, pour un builtin, la couche C++), plus un <b>module.json</b> complet pour nmm, pret a etre installe, empaquete et publie.</p>
+    <p>Avec l'assistant graphique par defaut, un formulaire permet de saisir les champs du manifeste ; le bouton <b>Preview</b> montre le module.json qui serait ecrit et <b>Create</b> cree le module. L'assistant necessite un affichage graphique ; s'il n'y en a pas, appelez la fonction avec <b>'Gui', false</b> et les options pour creer le module sans interaction.</p>
+    <p>L'assistant utilise le meme mecanisme de creation que l'appel non interactif : les deux produisent des modules identiques.</p>
+    <p>L'assistant memorise la derniere destination et la pre-remplit au lancement suivant, affiche le premier probleme de validation en ligne lors de <b>Preview</b> ou <b>Create</b>, propose une case <b>Localizable (i18n)</b> qui cree le module pret a etre localise (l'option <b>'I18n'</b>), et apres un <b>Create</b> reussi propose un bouton <b>Open folder</b> qui revele le nouveau module dans l'explorateur de fichiers du systeme.</p>
+  </description>
+  <used_function></used_function>
+  <bibliography></bibliography>
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Ouvrir l'assistant graphique.</example_item_description>
+      <example_item_data><![CDATA[ngen.newmodule()]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Creer un module sans l'assistant.</example_item_description>
+      <example_item_data><![CDATA[dest = tempdir();
+result = ngen.newmodule('Gui', false, 'Destination', dest, 'Name', 'mytoolbox', ...
+  'Title', 'My Toolbox', 'Version', '1.0.0', 'License', 'MIT', 'Kind', 'macro', ...
+  'Keywords', {'math', 'solver'}, 'Force', true);
+disp(result.path)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.coremodule">ngen.coremodule</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.doctor">ngen.doctor</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>Version initiale.</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.watch</keyword>
+  <short_description>Relancer un générateur quand un fichier cible change.</short_description>
+  <syntax>
+    <syntax_item>report = ngen.watch(TARGET)</syntax_item>
+    <syntax_item>report = ngen.watch(TARGET, 'Action', FCN)</syntax_item>
+    <syntax_item>report = ngen.watch(TARGET, 'MaxRuns', N)</syntax_item>
+    <syntax_item>report = ngen.watch(TARGET, 'Once', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>TARGET</param_name>
+      <param_description>une chaîne de caractères : le chemin d'un fichier existant à surveiller (un en-tête C ou toute entrée de générateur).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Action', FCN</param_name>
+      <param_description>un handle de fonction exécuté à chaque changement (par défaut : relancer ngen.fromheader(TARGET)).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'MaxRuns', N / 'Once', true</param_name>
+      <param_description>arrêter après N exécutions (Inf par défaut) ; 'Once' est le raccourci pour MaxRuns=1.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'RunOnStart', true</param_name>
+      <param_description>exécuter l'action une fois immédiatement, avant la première attente.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'Interval', SECONDS / 'Timeout', SECONDS</param_name>
+      <param_description>attente entre deux vérifications de la date de modification (1.0 par défaut), et arrêt après un temps écoulé (Inf par défaut).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>report</param_name>
+      <param_description>une structure avec les champs target, runs, stopped ('maxruns', 'timeout' ou 'removed') et results (une entrée par exécution : ok, message, mtime).</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.watch</b> surveille le fichier <b>TARGET</b> et relance un générateur dès que sa date de modification change. C'est une boucle d'interrogation qui attend <b>'Interval'</b> secondes entre deux vérifications. Elle s'arrête lorsque le nombre d'exécutions (<b>'MaxRuns'</b> / <b>'Once'</b>) est atteint, lorsque le délai <b>'Timeout'</b> expire, ou lorsque la cible est supprimée. À l'invite interactive, Ctrl-C l'arrête aussi.</p>
+    <p>L'action par défaut relance <b>ngen.fromheader(TARGET)</b> (sans compilateur) ; passez <b>'Action'</b> pour exécuter <b>ngen.wrap</b>, <b>ngen.gateway</b> ou toute autre étape. Utilisez <b>'RunOnStart'</b> pour régénérer une fois immédiatement.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Régénérer une fois depuis un en-tête, puis s'arrêter.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[h = [tempdir(), 'lib.h'];
+filewrite(h, {'int add(int a, int b);'});
+ngen.watch(h, 'Once', true, 'RunOnStart', true)]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.wrap">ngen.wrap</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.gateway">ngen.gateway</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

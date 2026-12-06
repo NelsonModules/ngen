@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.gateway</keyword>
+  <short_description>Générer les sources builtin et gateway depuis une description de fonctions.</short_description>
+  <syntax>
+    <syntax_item>ngen.gateway(FUNCTIONS, DESTINATION)</syntax_item>
+    <syntax_item>ngen.gateway(FUNCTIONS, DESTINATION, 'EmitHelp', true)</syntax_item>
+    <syntax_item>ngen.gateway(FUNCTIONS, DESTINATION, 'EmitTests', true)</syntax_item>
+    <syntax_item>ngen.gateway(FUNCTIONS, DESTINATION, 'SmartTests', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>FUNCTIONS</param_name>
+      <param_description>Un tableau de structures décrivant chaque fonction native, ou le chemin d&apos;un fichier descripteur .json, ou le chemin d&apos;un répertoire de fichiers descripteurs .json (chaque *.json est décodé et concaténé).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>Un répertoire cible existant. Lorsqu&apos;il contient builtin/cpp et builtin/include, les sources sont écrites dans la disposition standard d&apos;un module ; sinon elles sont écrites à plat dans DESTINATION.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'EmitHelp'</param_name>
+      <param_description>Logique, faux par défaut. Lorsque DESTINATION est une disposition de module, émet aussi un modèle d&apos;aide XML par fonction sous help/en_US/xml/&lt;NELSON_NAME&gt;.xml.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'EmitTests'</param_name>
+      <param_description>Logique, faux par défaut. Lorsque DESTINATION est une disposition de module, émet aussi un squelette de test par fonction sous tests/test_&lt;NELSON_NAME&gt;.m.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>'SmartTests'</param_name>
+      <param_description>Logique, faux par défaut. Cette option est distincte de EmitTests : lorsque DESTINATION est une disposition de module, elle émet un test basé sur les propriétés, par fonction, sous tests/test_&lt;NELSON_NAME&gt;.m au lieu du squelette EmitTests. Une fois le module construit et chargé, chaque test appelle le builtin pour (1) éprouver une batterie d&apos;entrées valides dans le domaine, dérivées du TYPE de chaque argument, et vérifier l&apos;absence de plantage, (2) vérifier les invariants de classe et de forme de la sortie, et (3) vérifier le déterminisme (la même entrée produit des résultats isequaln). La portée s&apos;adapte à la signature pour qu&apos;une liaison correcte réussisse toujours (batterie complète pour les scalaires ; un petit tableau déterministe pour les entrées tableau ; un test de création de handle uint64 pour les constructeurs opaques ; un test allégé sinon).</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>aucun</param_name>
+      <param_description>ngen.gateway écrit des fichiers dans DESTINATION et ne retourne rien.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p>Avec <b>ngen.gateway</b>, vous encapsulez votre code C ou Fortran dans un ensemble de builtins, appelé gateway, et vous l&apos;utilisez dans Nelson comme des builtins natifs.</p>
+    <p>Pour chaque fonction, il écrit &lt;NELSON_NAME&gt;Builtin.cpp et &lt;NELSON_NAME&gt;Builtin.hpp, ainsi qu&apos;un unique Gateway.cpp qui enregistre l&apos;ensemble.</p>
+    <p>Chaque entrée VARIABLES définit un NAME, un TYPE (une classe numérique Nelson, avec un suffixe _array optionnel) et un MODE (input, output, in_out ou local). Un champ CALLING optionnel par fonction choisit l&apos;ABI natif : 'byref' (par défaut, par référence Fortran et SLICOT) ou 'byval' (par valeur C ordinaire).</p>
+    <p>Le TYPE 'opaque' lie un handle opaque : un pointeur C brut (Foo*, void*, ou tout type qu&apos;un typemap marque 'opaque') transporté à travers l&apos;ABI comme le pointeur lui-même et représenté côté Nelson par un scalaire uint64 contenant la valeur du pointeur. Cela permet à ngen d&apos;encapsuler une API C create / use / free (Foo* create(); int use(Foo*); void free(Foo*)) sans aucune enveloppe écrite à la main : une entrée opaque est lue comme un scalaire uint64 puis convertie en pointeur brut, et une sortie opaque (un handle retourné) convertit le pointeur en scalaire uint64. Utilisez CALLING 'byval' pour l&apos;ABI C ordinaire. 'opaque' n&apos;a pas de variante _array. Côté Nelson, un handle est un simple scalaire uint64 : conservez-le dans une variable, passez-le aux fonctions qui l&apos;utilisent, puis passez-le au destructeur à la fin.</p>
+    <p>Le TYPE 'struct' lie un enregistrement transparent : une struct C (ou une union) définie, associée à une structure scalaire Nelson, marshallée champ par champ. La forme de l&apos;enregistrement est portée par le descripteur STRUCT de la variable : STRUCT.NAME (la graphie de l&apos;enregistrement C), STRUCT.KIND ('struct', par défaut, ou 'union'), STRUCT.FIELDS (un tableau de structures de champs, dans l&apos;ordre de déclaration) et STRUCT.PASS ('pointer' pour const Config* / Config*, ou 'value' pour un Config passé par valeur ou un enregistrement retourné par valeur). ngen.gateway émet la ou les définitions d&apos;enregistrement C dans la source du builtin (dédupliquées, et dans l&apos;ordre des dépendances pour les enregistrements imbriqués) et marshalle chaque champ : un enregistrement d&apos;entrée (pointeur const ou par valeur) valide la structure scalaire et lit chaque champ dans un enregistrement C ; un enregistrement de sortie (un pointeur que la fonction remplit, ou une valeur de retour) est reconstruit en structure Nelson après l&apos;appel ; un enregistrement in_out fait les deux.</p>
+    <p>Trois formes de champ sont prises en charge. Un champ scalaire (double, single, logical, int8..int64, uint8..uint64) porte un NAME et un TYPE scalaire. Un champ tableau scalaire de taille fixe 'T v[N]' ajoute STRUCT.FIELDS(k).LENGTH = N et se lie à un champ Nelson contenant un vecteur ligne de N éléments (la lecture valide la longueur du vecteur et la classe des éléments ; l&apos;écriture émet un vecteur 1 par N). Un champ enregistrement imbriqué ajoute STRUCT.FIELDS(k).STRUCT = un descripteur d&apos;enregistrement imbriqué (TYPE 'struct') et est marshallé récursivement en structure scalaire Nelson imbriquée. Une union expose tous ses membres comme champs Nelson. Comme une union est un stockage partagé, un seul membre est significatif à la fois (celui écrit en dernier par le code natif), donc une union sert normalement de sortie ou de valeur de retour ; lire un membre non défini par le code réinterprète les mêmes octets.</p>
+    <p>Hors périmètre (rejeté avec ngen:invalidStruct) : les champs de bits, les pointeurs dans une struct, les membres tableau flexibles, les tableaux d&apos;enregistrements et les champs tableau multidimensionnels, ainsi que les champs complexes / caractères. 'struct' n&apos;a pas de variante _array.</p>
+    <p>LANGUAGE accepte 'c', 'fortran', 'cpp' et 'rust'. 'cpp' et 'rust' se lient par le même chemin extern "C" (édition de liens C) que 'c' : le symbole natif doit être déclaré extern "C" (C++) ou exporté avec #[no_mangle] extern "C" (Rust) ; la décoration de noms C++ et les symboles surchargés sont hors périmètre.</p>
+    <p>Pour les tableaux au-delà de deux dimensions, une entrée VARIABLES peut porter un champ DIMENSIONS optionnel (un cell/tableau d&apos;expressions de dimension, longueur &gt;= 1) au lieu de DIMENSION_M / DIMENSION_N ; l&apos;enveloppe construit alors un objet Dimensions N-dimensionnel à partir de toutes les entrées.</p>
+    <p>Une entrée VARIABLES peut porter un indicateur logique optionnel VARIADIC. Une entrée VARIADIC finale est un varargin : elle collecte zéro ou plusieurs arguments scalaires finaux de son TYPE numérique dans un tampon std::vector et transmet deux arguments natifs (le pointeur du tampon et un compteur int), de sorte qu&apos;une signature native comme double sumN(const double *values, int count) se lie directement ; le builtin généré utilise une plage nargincheck (les entrées fixes comme borne inférieure, sans borne supérieure) et le nargin de la table gateway vaut -1. Une sortie VARIADIC finale est le varargout symétrique : le tampon est dimensionné par le nombre de sorties demandées et chaque élément est renvoyé comme sortie scalaire (plage nargoutcheck, nargout gateway -1). Au plus une entrée variadique et une sortie variadique, chacune la dernière de son groupe positionnel ; le TYPE doit être une classe numérique scalaire (pas de _array, character, complexe, opaque ni struct). Définissez l&apos;indicateur explicitement sur chaque élément de VARIABLES. Un prototype C &apos;...&apos; reste un stub via ngen.fromheader (jamais lié en varargin).</p>
+    <p>Une entrée VARIABLES peut porter un indicateur logique optionnel NAMEVALUE. Une entrée NAMEVALUE est une option nom-valeur finale : le builtin généré collecte les paires 'Nom', valeur finales (après les entrées positionnelles fixes), met en correspondance chaque nom, applique une valeur DEFAULT quand l&apos;option est absente, vérifie le type de la valeur scalaire (un nom inconnu ou un nombre impair d&apos;arguments finaux est une erreur) et exécute un VALIDATOR optionnel, le tout en tête de l&apos;enveloppe avant la lecture des entrées fixes. Chaque option requiert un DEFAULT (un littéral C tel que '1.0', '10' ou un littéral chaîne C '"auto"') ; son TYPE doit être une classe scalaire numérique, logique ou char (pas de _array, complexe, opaque ni struct). Un VALIDATOR optionnel est une expression booléenne C++ utilisant '$' pour la valeur de l&apos;option (par exemple '$ &gt;= 0.0') ; quand elle est fausse, l&apos;enveloppe lève une erreur. Une option traverse l&apos;ABI native de la même manière qu'une entrée scalaire ordinaire, de sorte qu&apos;une signature native comme double scaleopt(double x, double tol, int iters) lie x positionnellement et tol / iters comme options. Le nargin de la table gateway vaut -1 et le builtin impose la plage bornée [fixes, fixes + 2*options]. Les options nom-valeur doivent suivre les entrées positionnelles fixes et ne sont jamais mélangées à une entrée variadique dans la même fonction.</p>
+    <p>Un paramètre de longueur ou de dimension peut être inféré à partir d&apos;un tableau compagnon au lieu d&apos;être passé depuis Nelson. Donnez à la variable de longueur un champ COUNTOF nommant le tableau compagnon : le builtin généré calcule n = &lt;compagnon&gt;.elementCount() dans une variable locale et la transmet à l&apos;appel natif, de sorte qu&apos;une signature native comme double sumN(const double *x, int n) est pilotée depuis Nelson avec le seul vecteur ; la variable de longueur n&apos;est pas une entrée Nelson et nargincheck diminue de un. Le TYPE de la longueur doit être une classe scalaire numérique, et le compagnon doit être un tableau input / in_out de la même fonction (une longueur de vecteur 1-D à partir d&apos;un seul tableau compagnon). Une expression de dimension peut aussi référencer count_of(&lt;compagnon&gt;) (dans DIMENSION_M / DIMENSION_N ou une entrée DIMENSIONS), qui se résout en &lt;compagnon&gt;.elementCount(). Cela sert à dimensionner un tableau de sortie comme son entrée compagnon.</p>
+    <p>Un chemin de descripteur manquant lève ngen:descriptorPathNotFound ; un répertoire de descripteurs vide lève ngen:noDescriptorsFound.</p>
+  </description>
+  <used_function />
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Générer un gateway pour une fonction C et afficher le Gateway.cpp produit.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_gateway_', createGUID()];
+mkdir(dest);
+F = struct();
+F.NELSON_NAME = 'example_sum';
+F.NELSON_NAMESPACE = 'Example';
+F.MODULE_NAME = 'example';
+F.SYMBOL = 'sum';
+F.LANGUAGE = 'c';
+F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'A'; F.VARIABLES(1).TYPE = 'int32'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'B'; F.VARIABLES(2).TYPE = 'int32'; F.VARIABLES(2).MODE = 'input';
+F.VARIABLES(3).NAME = 'OUTPUT'; F.VARIABLES(3).TYPE = 'int32'; F.VARIABLES(3).MODE = 'output';
+ngen.gateway(F, dest);
+disp(fileread([dest, '/Gateway.cpp']));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Lier un handle opaque : un constructeur qui retourne un Foo* (TYPE 'opaque', MODE output) et une fonction utilisatrice qui prend un Foo* (TYPE 'opaque', MODE input). Afficher le marshalling uint64 &lt;-&gt; pointeur dans l&apos;enveloppe générée.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = [tempdir(), 'ngen_opaque_', createGUID()];
+mkdir(dest);
+% Foo* foo_new(int seed): retourne un handle opaque.
+Fnew = struct();
+Fnew.NELSON_NAME = 'foo_new'; Fnew.MODULE_NAME = 'foolib';
+Fnew.SYMBOL = 'foo_new'; Fnew.LANGUAGE = 'c'; Fnew.CALLING = 'byval';
+Fnew.VARIABLES = struct([]);
+Fnew.VARIABLES(1).NAME = 'seed'; Fnew.VARIABLES(1).TYPE = 'int32'; Fnew.VARIABLES(1).MODE = 'input';
+Fnew.VARIABLES(2).NAME = 'h'; Fnew.VARIABLES(2).TYPE = 'opaque'; Fnew.VARIABLES(2).MODE = 'output';
+ngen.gateway(Fnew, dest);
+disp(fileread([dest, '/foo_newBuiltin.cpp']));
+rmdir(dest, 's');]]></example_item_data>
+    </example_item>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Émettre un test basé sur les propriétés avec 'SmartTests'. Il éprouve des entrées valides du domaine, vérifie la classe et la forme de la sortie et vérifie le déterminisme ; le test s&apos;exécute une fois le module construit et chargé.</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[parent = [tempdir(), 'ngen_smart_', createGUID()];
+mkdir(parent);
+created = ngen.module('mathbox', parent, 'Kind', 'builtin');
+F = struct();
+F.NELSON_NAME = 'mathbox_scale';
+F.NELSON_NAMESPACE = 'Mathbox';
+F.MODULE_NAME = 'mathbox';
+F.SYMBOL = 'scale';
+F.LANGUAGE = 'c';
+F.VARIABLES = struct([]);
+F.VARIABLES(1).NAME = 'X'; F.VARIABLES(1).TYPE = 'double'; F.VARIABLES(1).MODE = 'input';
+F.VARIABLES(2).NAME = 'K'; F.VARIABLES(2).TYPE = 'double'; F.VARIABLES(2).MODE = 'input';
+F.VARIABLES(3).NAME = 'R'; F.VARIABLES(3).TYPE = 'double'; F.VARIABLES(3).MODE = 'output';
+ngen.gateway(F, created, 'SmartTests', true);
+disp(fileread([created, '/tests/test_mathbox_scale.m']));
+rmdir(parent, 's');]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${ngen}ngen.fromheader">ngen.fromheader</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.addbuiltin">ngen.addbuiltin</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.build">ngen.build</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.module">ngen.module</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>version initiale</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>

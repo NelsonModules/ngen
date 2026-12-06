@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xmldoc>
+  <copyright>SAME AS NELSON SOFTWARE</copyright>
+  <language>fr_FR</language>
+  <keyword>ngen.mexmodule</keyword>
+  <short_description>Genere un projet MEX (une mexFunction C + le cablage de compilation).</short_description>
+  <syntax>
+    <syntax_item>result = ngen.mexmodule(NAME, DESTINATION)</syntax_item>
+    <syntax_item>result = ngen.mexmodule(NAME, DESTINATION, 'Build', true)</syntax_item>
+    <syntax_item>result = ngen.mexmodule(NAME, DESTINATION, 'DryRun', true)</syntax_item>
+  </syntax>
+  <param_input>
+    <param_input_item>
+      <param_name>NAME</param_name>
+      <param_description>Le nom de la fonction MEX (un identifiant valide).</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>DESTINATION</param_name>
+      <param_description>Un repertoire existant dans lequel le repertoire de projet (DESTINATION/NAME) est cree.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Build</param_name>
+      <param_description>Un logique (par defaut false). Compile le MEX maintenant avec mex() de Nelson, apres avoir assure un compilateur (configuremsvc sous Windows). Ignore et rapporte quand aucun compilateur n'est disponible. La generation n'a pas besoin de compilateur.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Force / DryRun</param_name>
+      <param_description>Force (par defaut false) ecrase un repertoire de projet existant ; DryRun (par defaut false) renvoie la liste des fichiers prevus sans rien ecrire.</param_description>
+    </param_input_item>
+    <param_input_item>
+      <param_name>Author / License / Description / Version</param_name>
+      <param_description>Metadonnees d'en-tete ecrites dans la source generee.</param_description>
+    </param_input_item>
+  </param_input>
+  <param_output>
+    <param_output_item>
+      <param_name>result</param_name>
+      <param_description>Une structure avec les champs : name, project (repertoire), source (le chemin '&lt;NAME&gt;.c'), buildScript (le chemin 'build_&lt;NAME&gt;.m'), files (chemins crees / prevus), dryRun, built (logique), artifact (le chemin du binaire MEX construit), mexext et summary.</param_description>
+    </param_output_item>
+  </param_output>
+  <description>
+    <p><b>ngen.mexmodule</b> genere un projet MEX (une source C avec un point d'entree <b>mexFunction</b> et le cablage de compilation) pour que ngen amorce une fonction Nelson basee sur MEX construite avec la commande <b>mex</b> de Nelson (module mex). Le projet genere est un point de depart fonctionnel et executable (une mexFunction triviale "additionne deux scalaires double reels") que l'utilisateur remplace par son propre corps.</p>
+    <p>Un repertoire DESTINATION/NAME est cree contenant <b>&lt;NAME&gt;.c</b> (la source mexFunction + un TODO), <b>build_&lt;NAME&gt;.m</b> (un script de compilation qui la compile avec mex(...), en protegeant la configuration du compilateur Windows, et qui addpath() le resultat) et <b>README.md</b>.</p>
+    <p>Avec <b>'Build', true</b> le MEX est compile immediatement : ngen assure un compilateur (configuremsvc sous Windows), execute mex() et renvoie le chemin du binaire construit ; si aucun compilateur n'est disponible, cette etape est ignoree. La generation elle-meme n'a jamais besoin de compilateur.</p>
+    <p>Le modele est une mexFunction scalaire de base (l'API mxArray standard complete est disponible pour l'utilisateur dans la source generee). ngen.mexmodule ne fait qu'amorcer le projet ; il ne genere pas de marshalling MX arbitraire, que l'utilisateur ecrit.</p>
+  </description>
+  <used_function>mex, mexext, havecompiler, configuremsvc</used_function>
+  <bibliography />
+  <examples>
+    <example_item>
+      <example_item_type>nelson</example_item_type>
+      <example_item_description>Generer et compiler un MEX trivial, puis l'appeler (necessite un compilateur C).</example_item_description>
+      <example_item_data runnable="cli"><![CDATA[dest = tempdir();
+r = ngen.mexmodule('myadd', dest, 'Build', true);
+if r.built
+  addpath(r.project);
+  y = myadd(2, 3)   % 5 avec le corps du modele
+end]]></example_item_data>
+    </example_item>
+  </examples>
+  <see_also>
+    <see_also_item><link linkend="${mex}mex">mex</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.extension">ngen.extension</link></see_also_item>
+    <see_also_item><link linkend="${ngen}ngen.rustcrate">ngen.rustcrate</link></see_also_item>
+  </see_also>
+  <history>
+    <history_item>
+      <history_version>1.0.0</history_version>
+      <history_description>initial version</history_description>
+    </history_item>
+  </history>
+  <authors>
+    <author_item>Allan CORNET</author_item>
+  </authors>
+</xmldoc>
