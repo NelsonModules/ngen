@@ -23,6 +23,12 @@ end
 %=============================================================================
 disp('=== ngen demo: coremodule wiring plan (DryRun) ===');
 
+% An installed Nelson has no sources to copy.
+if ~isfile([nelsonroot(), '/modules/CMakeLists.txt'])
+  disp('Nelson source tree required: demo not run.');
+  return
+end
+%=============================================================================
 NAME = 'demoint';
 sandbox = [tempdir(), createGUID()];
 try

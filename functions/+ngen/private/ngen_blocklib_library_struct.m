@@ -44,7 +44,7 @@ function lib = ngen_blocklib_library_struct(name, specs, meta)
   if ~isempty(author)
     lib.author = author;
   end
-  lib.format = 'nflow-1';
+  lib.format = 'nflow-3';
   lib.native = name;
   blocks = cell(1, numel(specs));
   for k = 1:numel(specs)

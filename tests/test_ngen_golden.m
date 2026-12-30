@@ -38,12 +38,16 @@ fixturesDir = strrep([fileparts(mfilename('fullpathext')), '/../examples/fixture
 % (1) The gateway Gateway.cpp generated from the adder.h fixture.
 work = strrep([tempdir(), 'ngen_golden_', createGUID()], '\', '/');
 mkdir(work);
-sandbox = ngen_golden_sandbox();
+sandbox = '';
 try
   D = ngen.fromheader([fixturesDir, '/adder.h'], 'Module', 'goldadd', 'Namespace', 'Goldadd');
   ngen.gateway(D, work);
   gatewayCpp = fileread([work, '/Gateway.cpp']);
   ngen_golden_check(goldenDir, 'gateway_Gateway.cpp.golden', gatewayCpp, updating);
+
+  % The part below needs the Nelson sources.
+  skip_testsuite(~isfile([nelsonroot(), '/modules/CMakeLists.txt']), 'Nelson source tree required');
+  sandbox = ngen_golden_sandbox();
 
   % (2) An internal builtin whose sources pull a core header OUTSIDE the fixed
   %     template set, so the emitted vcxproj carries the auto-wired include dir

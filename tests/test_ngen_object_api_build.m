@@ -190,15 +190,9 @@ function p = ngen_oa_fwd(p)
 end
 %=============================================================================
 function exe = ngen_oa_locate_cmake()
-  exe = '';
-  [st, ~] = system('cmake --version');
-  if st == 0
-    exe = 'cmake';
-    return
-  end
-  cand = 'C:/Program Files/CMake/bin/cmake.exe';
-  if isfile(cand)
-    exe = cand;
+  [found, exe] = findcmake();
+  if ~found
+    exe = '';
   end
 end
 %=============================================================================

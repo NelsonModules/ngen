@@ -39,7 +39,7 @@ function varargout = build(NGEN_MODULE_DIR)
   % dlmake drives cmake too, so cmake is needed for both kinds.
   cmakeExe = ngen_locate_cmake();
   if isempty(cmakeExe)
-    error('ngen:toolchainNotFoundCmakeWasNotFound', 'cmake was not found (neither on PATH nor at the standard Windows install location); cannot build.');
+    error('ngen:toolchainNotFoundCmakeWasNotFound', 'cmake was not found (neither bundled with Nelson nor on PATH); cannot build.');
   end
   switch kind
     case 'builtin'

@@ -9,6 +9,8 @@
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
 %=============================================================================
+skip_testsuite(~isfile([nelsonroot(), '/modules/CMakeLists.txt']), 'Nelson source tree required');
+%=============================================================================
 NAME = 'demoint';
 sandbox = ngen_build_sandbox();
 try

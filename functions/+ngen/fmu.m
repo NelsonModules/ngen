@@ -76,7 +76,7 @@ function varargout = fmu(FMUPATH, opts)
   result.tryIt = '';
 
   if dryRun
-    result.tryIt = sprintf('info = fmiInfo(''%s'')', result.target);
+    result.tryIt = sprintf('info = NFlow.fmi.info(''%s'')', result.target);
     result.summary = ngen_fmu_summary(result, toBlock);
     if nargout > 0
       varargout{1} = result;
@@ -94,18 +94,18 @@ function varargout = fmu(FMUPATH, opts)
   end
 
   % --- Delegate: read the model description, then (optionally) form the block. -
-  result.info = fmiInfo(target);
+  result.info = NFlow.fmi.info(target);
   if toBlock
     blockArgs = ngen_fmu_block_args(opts);
-    result.block = fmuToBlock(target, blockArgs{:});
+    result.block = NFlow.fmi.toBlock(target, blockArgs{:});
     result.valid = isstruct(result.block) && isfield(result.block, 'type') && ...
       strcmp(result.block.type, 'fmu');
     if ~isempty(char(opts.LibraryFile))
       result.library = ngen_fwd_slash(char(opts.LibraryFile));
     end
-    result.tryIt = sprintf('block = fmuToBlock(''%s'')', result.target);
+    result.tryIt = sprintf('block = NFlow.fmi.toBlock(''%s'')', result.target);
   else
-    result.tryIt = sprintf('info = fmiInfo(''%s'')', result.target);
+    result.tryIt = sprintf('info = NFlow.fmi.info(''%s'')', result.target);
   end
 
   result.summary = ngen_fmu_summary(result, toBlock);

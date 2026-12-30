@@ -140,7 +140,7 @@
   "ngen:templateNotFound": "Répertoire de modèles introuvable.",
   "ngen:tooManyInputsNgenConfigGetKey": "ngen.config('get', KEY) : une seule clé est attendue.",
   "ngen:tooManyInputsNgenConfigResetNo": "ngen.config('reset') : aucun argument supplémentaire n'est attendu.",
-  "ngen:toolchainNotFoundCmakeWasNotFound": "cmake est introuvable (ni dans le PATH ni à l'emplacement d'installation standard sous Windows) ; compilation impossible.",
+  "ngen:toolchainNotFoundCmakeWasNotFound": "cmake est introuvable (ni fourni avec Nelson, ni dans le PATH) ; compilation impossible.",
   "ngen:toolchainNotFoundNelsonImportLibrariesNot": "Bibliothèques d'import Nelson introuvables (%s) ; impossible de compiler un module builtin. Compilez Nelson d'abord.",
   "ngen:toolchainNotFoundNflowBlocksImportLibrary": "Bibliothèque d'import nflow_blocks introuvable (%s) ; impossible de compiler un plugin nflow. Compilez Nelson d'abord.",
   "ngen:toolchainNotFoundThirdPartyHeadersNot": "En-têtes tiers introuvables (%s/Eigen) ; impossible de compiler un module builtin.",

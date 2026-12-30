@@ -23,7 +23,7 @@
     <p><b>ngen.build</b> detects the toolchain and compiles a generated module or plugin. It is the compile step between code generation and loading the module.</p>
     <p>A library.json with a non-empty "native" field is built as an nflow plugin; otherwise a module.json with "builtin": true is built as a builtin module; otherwise ngen:nothingToBuild is raised.</p>
     <p>A builtin module is built like its generated builder.m: dlgetnelsonincludes and dlgetnelsonlibraries give the Nelson SDK, the Nelson macro dlgeneratemake generates the CMakeLists.txt in build/ and dlmake compiles every C/C++ source of src/cpp and builtin/cpp. No CMakeLists.txt is shipped in the module: it is generated at each build. An optional external_libs.json (written by ngen.extension and ngen.cppclass) adds third-party include directories and libraries. ngen.build always rebuilds and copies the gateway library to builtin/. A builtin module with no native source yet raises ngen:nothingToBuildNoNativeSources.</p>
-    <p>ngen.build requires cmake (on PATH or the standard Windows install location), a C/C++ compiler configured for Nelson (havecompiler()) and the Nelson SDK libraries. When the toolchain is absent it raises an error whose identifier starts with ngen:toolchainNotFound.</p>
+    <p>ngen.build requires cmake (bundled with Nelson on Windows, else on PATH), a C/C++ compiler configured for Nelson (havecompiler()) and the Nelson SDK libraries. When the toolchain is absent it raises an error whose identifier starts with ngen:toolchainNotFound.</p>
   </description>
   <used_function />
   <bibliography />

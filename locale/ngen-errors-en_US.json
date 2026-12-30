@@ -140,7 +140,7 @@
   "ngen:templateNotFound": "Template directory not found.",
   "ngen:tooManyInputsNgenConfigGetKey": "ngen.config('get', KEY): a single key is expected.",
   "ngen:tooManyInputsNgenConfigResetNo": "ngen.config('reset'): no further argument is expected.",
-  "ngen:toolchainNotFoundCmakeWasNotFound": "cmake was not found (neither on PATH nor at the standard Windows install location); cannot build.",
+  "ngen:toolchainNotFoundCmakeWasNotFound": "cmake was not found (neither bundled with Nelson nor on PATH); cannot build.",
   "ngen:toolchainNotFoundNelsonImportLibrariesNot": "Nelson import libraries not found (%s); cannot build a builtin module. Build Nelson first.",
   "ngen:toolchainNotFoundNflowBlocksImportLibrary": "nflow_blocks import library not found (%s); cannot build an nflow plugin. Build Nelson first.",
   "ngen:toolchainNotFoundThirdPartyHeadersNot": "third-party headers not found (%s/Eigen); cannot build a builtin module.",

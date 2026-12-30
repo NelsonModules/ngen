@@ -9,6 +9,8 @@
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
 %=============================================================================
+skip_testsuite(~isfile([nelsonroot(), '/modules/CMakeLists.txt']), 'Nelson source tree required');
+%=============================================================================
 NAME = 'ceauto';
 NAME_CAP = 'Ceauto';
 INC_DIR = '$(SolutionDir)modules/characters_encoding/src/include';

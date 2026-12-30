@@ -25,8 +25,8 @@
 %     - a '.hpp'/'.hxx'/'.h' with
 %       C++ classes               -> ngen.cppclass (C++ classes -> classdef).
 %     - a '.fmu' file             -> DELEGATED to Nelson's native FMU import
-%                                    (module nflow_fmi): fmiInfo(TARGET) and, with
-%                                    'ToBlock', fmuToBlock(TARGET). Nothing is
+%                                    (module nflow_fmi): NFlow.fmi.info(TARGET) and, with
+%                                    'ToBlock', NFlow.fmi.toBlock(TARGET). Nothing is
 %                                    rebuilt.
 %     - a directory               -> the first header ('*.h' then '*.hpp'/'*.hxx')
 %                                    and, if present, a sibling library are found
@@ -221,9 +221,9 @@ function result = ngen_wrap_route_fmu(result, detection, toBlock, dryRun)
   if ~isfile(detection.target)
     error('ngen:existingFileExpectedExistingFileExpected', 'an existing file expected.');
   end
-  result.info = fmiInfo(detection.target);
+  result.info = NFlow.fmi.info(detection.target);
   if toBlock
-    result.block = fmuToBlock(detection.target);
+    result.block = NFlow.fmi.toBlock(detection.target);
   end
 end
 %=============================================================================
@@ -452,11 +452,11 @@ function result = ngen_wrap_summary(result, name)
       lines{end + 1} = sprintf('ngen.wrap: FMU imported via Nelson native FMU support (nflow_fmi).');
       if ~isempty(result.info) && isstruct(result.info)
         lines{end + 1} = sprintf('  target: %s', result.target);
-        result.tryIt = sprintf('info = fmiInfo(''%s'')', result.target);
+        result.tryIt = sprintf('info = NFlow.fmi.info(''%s'')', result.target);
       end
       if ~isempty(result.block)
         lines{end + 1} = '  nflow block created with fmuToBlock.';
-        result.tryIt = sprintf('block = fmuToBlock(''%s'')', result.target);
+        result.tryIt = sprintf('block = NFlow.fmi.toBlock(''%s'')', result.target);
       end
     case {'c', 'cpp'}
       nFun = numel(result.descriptors);

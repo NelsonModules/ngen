@@ -71,6 +71,9 @@ catch ex
   rethrow(ex);
 end
 %=============================================================================
+% The part below needs the Nelson sources.
+skip_testsuite(~isfile([nelsonroot(), '/modules/CMakeLists.txt']), 'Nelson source tree required');
+%=============================================================================
 % --- DryRun / Force on ngen.coremodule (hermetic sandbox). ---------------
 CMNAME = 'drycore';
 sandbox = ngen_build_sandbox();

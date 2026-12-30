@@ -16,7 +16,7 @@
     "license": "LGPL-3.0-or-later",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Nelson-numerical-software/ngen.git"
+        "url": "git+https://github.com/NelsonModules/ngen.git"
     },
     "keywords": [
         "nelson",
@@ -29,8 +29,8 @@
         "module"
     ],
     "bugs": {
-        "url": "https://github.com/Nelson-numerical-software/ngen/issues"
+        "url": "https://github.com/NelsonModules/ngen/issues"
     },
-    "homepage": "https://github.com/Nelson-numerical-software/ngen",
+    "homepage": "https://github.com/NelsonModules/ngen",
     "dependencies": {}
 }

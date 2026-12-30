@@ -239,7 +239,7 @@ The kind is auto-detected:
 - otherwise `ngen:nothingToBuild` is raised.
 
 `ngen.build` returns a cellstr of the built artifact path(s). It requires cmake
-(on `PATH` or the standard Windows install location; `dlmake` drives it too), a
+(bundled with Nelson on Windows, else on `PATH`; `dlmake` drives it too), a
 C/C++ compiler configured for Nelson (`havecompiler()`) and the Nelson SDK
 libraries. When the toolchain is absent, it raises an error whose identifier
 starts with `ngen:toolchainNotFound`. A builtin module with no native source

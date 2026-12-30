@@ -8,18 +8,11 @@
 % LICENCE_BLOCK_END
 %=============================================================================
 % exe = ngen_locate_cmake()
-%   Locate a usable cmake executable. Returns 'cmake' when it is on the PATH,
-%   otherwise the standard Windows install location if present, otherwise ''.
+%   Return the cmake found by findcmake, or '' when there is none.
 function exe = ngen_locate_cmake()
-  exe = '';
-  [st, ~] = system('cmake --version');
-  if st == 0
-    exe = 'cmake';
-    return
-  end
-  cand = 'C:/Program Files/CMake/bin/cmake.exe';
-  if isfile(cand)
-    exe = cand;
+  [found, exe] = findcmake();
+  if ~found
+    exe = '';
   end
 end
 %=============================================================================
