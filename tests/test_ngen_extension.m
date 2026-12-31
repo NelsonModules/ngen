@@ -16,6 +16,7 @@
 % test_ngen_extension_build.
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 NAME = 'myextmod';
 parent = strrep([tempdir(), 'ngen_ext_', createGUID()], '\', '/');
@@ -110,16 +111,16 @@ try
   filewrite(goodHeader, {'int f(int a);'});
 
   % Bad header path -> ngen:existingFileExpected.
-  asserts.checkerror('ngen.extension([validationParent, ''/nope.h''], ''ok'', validationParent)', ...
-    'an existing file expected.');
+  ngen_assert_error_id('ngen.extension([validationParent, ''/nope.h''], ''ok'', validationParent)', ...
+    'ngen:existingFileExpectedExistingFileExpected');
 
   % Bad NAME -> ngen:invalidName.
-  asserts.checkerror('ngen.extension(goodHeader, ''1bad'', validationParent)', ...
-    'NAME must be a valid identifier ([A-Za-z_][A-Za-z0-9_]*).');
+  ngen_assert_error_id('ngen.extension(goodHeader, ''1bad'', validationParent)', ...
+    'ngen:invalidNameNameValidIdentifierZa');
 
   % Non-existent DESTINATION -> ngen:existingDirectoryExpected.
-  asserts.checkerror('ngen.extension(goodHeader, ''ok'', [validationParent, ''/does_not_exist''])', ...
-    'an existing directory expected.');
+  ngen_assert_error_id('ngen.extension(goodHeader, ''ok'', [validationParent, ''/does_not_exist''])', ...
+    'ngen:existingDirectoryExpected');
 
   rmdir(validationParent, 's');
 catch ex

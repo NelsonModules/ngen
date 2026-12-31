@@ -16,7 +16,8 @@
 %                          historical text via ngen_default_description)
 %     @NGEN_AUTHOR_FIELD@  a conditional manifest author line: '' when no Author
 %                          is given (so the output is byte-identical to today),
-%                          or '\n  "author": "NAME",' when one is.
+%                          or '\n  "authors": ["NAME"],' when one is
+%                          ("author": "NAME" for the nflow library.json).
 %   META is a struct with optional fields Author / License / Description /
 %   Version; an empty or absent field falls back to the default above. TEMPLATE
 %   is the scaffolding template id (e.g. 'macro', 'builtin', 'nflow').
@@ -43,8 +44,12 @@ function [names, values] = ngen_metadata_tokens(META, TEMPLATE)
   end
   if isempty(author)
     authorField = '';
-  else
+  elseif strcmp(TEMPLATE, 'nflow')
+    % library.json is not an nmm manifest: it keeps a single "author"
     authorField = [char(10), '  "author": "', author, '",'];
+  else
+    % module.json: nmm expects an "authors" array
+    authorField = [char(10), '  "authors": ["', author, '"],'];
   end
   names = {'@NGEN_VERSION@', '@NGEN_LICENSE@', '@NGEN_DESCRIPTION@', '@NGEN_AUTHOR_FIELD@'};
   values = {version, license, description, authorField};

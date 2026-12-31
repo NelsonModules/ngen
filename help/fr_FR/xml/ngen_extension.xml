@@ -51,7 +51,7 @@
     </param_input_item>
     <param_input_item>
       <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
-      <param_description>Options de métadonnées transmises à ngen.module : 'Author' ('' par défaut, ajoute un champ "author" au module.json si non vide), 'License' (identifiant SPDX, 'LGPL-3.0-or-later' par défaut), 'Description' (le texte du modèle par défaut) et 'Version' ('1.0.0' par défaut).</param_description>
+      <param_description>Options de métadonnées transmises à ngen.module : 'Author' ('' par défaut, ajoute un champ "authors" au module.json si non vide), 'License' (identifiant SPDX, 'LGPL-3.0-or-later' par défaut), 'Description' (le texte du modèle par défaut) et 'Version' ('1.0.0' par défaut).</param_description>
     </param_input_item>
     <param_input_item>
       <param_name>'Typemap' / 'Directives'</param_name>

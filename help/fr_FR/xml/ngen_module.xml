@@ -39,7 +39,7 @@
     </param_input_item>
     <param_input_item>
       <param_name>'Author'</param_name>
-      <param_description>Chaîne, '' par défaut. Si non vide, ajoute un champ "author" au module.json généré.</param_description>
+      <param_description>Chaîne, '' par défaut. Si non vide, ajoute un champ "authors" au module.json généré.</param_description>
     </param_input_item>
     <param_input_item>
       <param_name>'License'</param_name>

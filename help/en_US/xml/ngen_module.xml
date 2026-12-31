@@ -40,7 +40,7 @@
     </param_input_item>
     <param_input_item>
       <param_name>'Author'</param_name>
-      <param_description>Char, default ''. When non-empty, add an "author" field to the generated module.json.</param_description>
+      <param_description>Char, default ''. When non-empty, add an "authors" field to the generated module.json.</param_description>
     </param_input_item>
     <param_input_item>
       <param_name>'License'</param_name>

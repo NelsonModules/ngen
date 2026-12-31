@@ -13,6 +13,7 @@
 % Short tempdir paths are used so the gated MSBuild stays well under MAX_PATH.
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 NAME = 'twob';
 parent = ngen_fwd([tempdir(), 'ng_ab_', createGUID()]);
@@ -67,7 +68,8 @@ try
   assert_istrue(contains(gw, '{ "twob_sub", (ptrBuiltin)Nelson::TwobGateway::twob_subBuiltin, 1, 2, CPP_BUILTIN },'));
 
   % Adding a builtin whose name clashes with an existing one is refused.
-  asserts.checkerror('ngen.addbuiltin(created, F1)', 'a builtin named twob_add already exists in the module.');
+  ngen_assert_error_id('ngen.addbuiltin(created, F1)', ...
+    'ngen:builtinAlreadyExists');
 
   % ---- GATED build: compile the extended module, load it, call both. --------
   try

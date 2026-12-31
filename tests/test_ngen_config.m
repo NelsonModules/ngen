@@ -62,19 +62,19 @@ ngen.config('set', 'License', 'BSD-3-Clause');
 m = strrep(ngen.module('cfgmod', destParent), '\', '/');
 manifest = jsondecode(fileread([m, '/module.json']));
 assert_isequal(manifest.license, 'BSD-3-Clause');
-assert_isequal(manifest.author, 'Ada Lovelace');
+assert_isequal(manifest.authors, {'Ada Lovelace'});
 % An explicit argument still wins over the configured default.
 m2 = strrep(ngen.module('cfgmod2', destParent, 'License', 'MIT'), '\', '/');
 manifest2 = jsondecode(fileread([m2, '/module.json']));
 assert_isequal(manifest2.license, 'MIT');
-assert_isequal(manifest2.author, 'Ada Lovelace');
+assert_isequal(manifest2.authors, {'Ada Lovelace'});
 %=============================================================================
 % (6) An EMPTY configuration leaves the historical defaults unchanged.
 ngen.config('reset');
 m3 = strrep(ngen.module('cfgmod3', destParent), '\', '/');
 manifest3 = jsondecode(fileread([m3, '/module.json']));
 assert_isequal(manifest3.license, 'LGPL-3.0-or-later');
-assert_isfalse(isfield(manifest3, 'author'));
+assert_isfalse(isfield(manifest3, 'authors'));
 %=============================================================================
 % (7) addmacro's file-header SPDX follows the configured License, and stays
 %     'LGPL-3.0-or-later' when unset.

@@ -8,6 +8,7 @@
 % LICENCE_BLOCK_END
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 destParent = strrep([tempdir(), 'test_ngen_', createGUID()], '\', '/');
 loaded = false;
@@ -47,7 +48,8 @@ try
 
   % Renaming onto an existing target directory is refused.
   ngen.module('taken', destParent);
-  asserts.checkerror('ngen.rename(renamed, ''taken'')', 'target module directory already exists (will not overwrite).');
+  ngen_assert_error_id('ngen.rename(renamed, ''taken'')', ...
+    'ngen:targetAlreadyExistsTargetModuleDirectoryAlready');
 
   % ---- (2) Builtin module: gateway name + CMake naming are updated. ---------
   b = strrep(ngen.module('oldbi', destParent, 'Kind', 'builtin'), '\', '/');

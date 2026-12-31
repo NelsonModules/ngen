@@ -25,7 +25,7 @@ try
   assert_isequal(manifest.version, '2.3.4');
   assert_isequal(manifest.license, 'MIT');
   assert_isequal(manifest.description, 'A custom described module.');
-  assert_isequal(manifest.author, 'Jane Doe');
+  assert_isequal(manifest.authors, {'Jane Doe'});
   % The file-header SPDX line follows the chosen license.
   verSrc = fileread([d, '/functions/metamod_version.m']);
   assert_istrue(contains(verSrc, 'SPDX-License-Identifier: MIT'));
@@ -69,7 +69,7 @@ try
   % ---------------------------------------------------------------- builtin kind
   db = ngen.module('metabi', parent, 'Kind', 'builtin', 'Author', 'ACME', 'Version', '9.9');
   mb = jsondecode(fileread([db, '/module.json']));
-  assert_isequal(mb.author, 'ACME');
+  assert_isequal(mb.authors, {'ACME'});
   assert_isequal(mb.version, '9.9');
   assert_istrue(mb.builtin);
   % The builtin sample test asserts the requested version too.

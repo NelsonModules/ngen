@@ -15,6 +15,7 @@
 % parameter. A tier-2 gated build drives a real name-value builtin from Nelson.
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 % (1) GATEWAY name-value normalization + defaults + validator codegen.
 work = ngen_nvfwd([tempdir(), 'ngen_nv_', createGUID()]);
@@ -149,8 +150,8 @@ try
   Abad = struct('NAME', {}, 'NAMEVALUE', {});
   Abad(1) = struct('NAME', 'a', 'NAMEVALUE', true);
   Abad(2) = struct('NAME', 'b', 'NAMEVALUE', false);
-  asserts.checkerror('ngen.addmacro(created, ''badnv'', ''Arguments'', Abad)', ...
-    'A positional Arguments entry cannot follow a name-value one.');
+  ngen_assert_error_id('ngen.addmacro(created, ''badnv'', ''Arguments'', Abad)', ...
+    'ngen:invalidArgumentsPositionalArgumentsEntryCannot');
 
   rmdir(destParent, 's');
 catch ex

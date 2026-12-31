@@ -51,7 +51,7 @@
     </param_input_item>
     <param_input_item>
       <param_name>'Author' / 'License' / 'Description' / 'Version'</param_name>
-      <param_description>Prefilled-metadata options passed through to ngen.module: 'Author' (default '', adds a module.json "author" when non-empty), 'License' (SPDX id, default 'LGPL-3.0-or-later'), 'Description' (default the template text) and 'Version' (default '1.0.0').</param_description>
+      <param_description>Prefilled-metadata options passed through to ngen.module: 'Author' (default '', adds a module.json "authors" when non-empty), 'License' (SPDX id, default 'LGPL-3.0-or-later'), 'Description' (default the template text) and 'Version' (default '1.0.0').</param_description>
     </param_input_item>
     <param_input_item>
       <param_name>'Typemap' / 'Directives'</param_name>

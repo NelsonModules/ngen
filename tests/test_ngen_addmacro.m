@@ -8,6 +8,7 @@
 % LICENCE_BLOCK_END
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 NAME = 'mymod';
 destParent = [tempdir(), 'test_ngen_', createGUID()];
@@ -30,7 +31,8 @@ try
   assert_istrue(contains(src, 'function varargout = do_something(varargin)'));
 
   % Adding the same function again is refused.
-  asserts.checkerror('ngen.addmacro(created, ''do_something'')', 'a function with this name already exists (will not overwrite).');
+  ngen_assert_error_id('ngen.addmacro(created, ''do_something'')', ...
+    'ngen:targetAlreadyExistsFunctionNameAlreadyExists');
 
   % (2) Package layout: a functions/+PKG package named after the module is
   % preferred, so the function joins the package.

@@ -8,6 +8,7 @@
 % LICENCE_BLOCK_END
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 NGEN_FUNCTION = struct();
 NGEN_FUNCTION.NELSON_NAME = 'example_nig_sum';
 NGEN_FUNCTION.MODULE_NAME = 'example';
@@ -31,46 +32,54 @@ try
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   INVALID_FUNCTION = rmfield(INVALID_FUNCTION, 'MODULE_NAME');
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   INVALID_FUNCTION.NELSON_NAMESPACE = '1bad';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   % 'c', 'fortran', 'cpp' and 'rust' are supported languages; an unknown one is
   % still rejected.
   INVALID_FUNCTION = NGEN_FUNCTION;
   INVALID_FUNCTION.LANGUAGE = 'pascal';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   INVALID_FUNCTION.NELSON_NAME = '1bad';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   INVALID_FUNCTION.VARIABLES(1).TYPE = 'not_a_real_type';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   IDX = length(INVALID_FUNCTION.VARIABLES) + 1;
   INVALID_FUNCTION.VARIABLES(IDX).NAME = 'TXT';
   INVALID_FUNCTION.VARIABLES(IDX).TYPE = 'character';
   INVALID_FUNCTION.VARIABLES(IDX).MODE = 'output';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   IDX = length(INVALID_FUNCTION.VARIABLES) + 1;
   INVALID_FUNCTION.VARIABLES(IDX).NAME = 'TXT';
   INVALID_FUNCTION.VARIABLES(IDX).TYPE = 'character';
   INVALID_FUNCTION.VARIABLES(IDX).MODE = 'local';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   INVALID_FUNCTION = NGEN_FUNCTION;
   IDX = length(INVALID_FUNCTION.VARIABLES) + 1;
   INVALID_FUNCTION.VARIABLES(IDX).NAME = 'B';
   INVALID_FUNCTION.VARIABLES(IDX).TYPE = 'double_array';
   INVALID_FUNCTION.VARIABLES(IDX).MODE = 'output';
-  asserts.checkerror('ngen.gateway(INVALID_FUNCTION, dir_dest)', 'Invalid ngen function definition.');
+  ngen_assert_error_id('ngen.gateway(INVALID_FUNCTION, dir_dest)', ...
+    'ngen:invalidFunctionDefinition');
 
   rmdir(dir_dest, 's');
 catch ex

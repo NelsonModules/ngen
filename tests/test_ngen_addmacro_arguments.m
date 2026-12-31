@@ -12,6 +12,7 @@
 % the historical varargin stub byte-identical.
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 NAME = 'argmod';
 destParent = [tempdir(), 'ngen_argblk_', createGUID()];
@@ -60,8 +61,8 @@ try
   loaded = false;
 
   % (4) A malformed spec is rejected with the public identifier.
-  asserts.checkerror('ngen.addmacro(created, ''bad_fun'', ''Arguments'', struct(''NOPE'', 1))', ...
-    'Arguments struct must have a NAME field.');
+  ngen_assert_error_id('ngen.addmacro(created, ''bad_fun'', ''Arguments'', struct(''NOPE'', 1))', ...
+    'ngen:invalidArgumentsArgumentsStructHaveName');
 
   rmdir(destParent, 's');
 catch ex

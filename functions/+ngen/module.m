@@ -21,7 +21,7 @@
 %           (remove + regenerate) instead of raising targetAlreadyExists.
 %   'DryRun' (default false): write nothing; return a cellstr of the paths that
 %           WOULD be created.
-%   'Author' (default ''): when non-empty, add an "author" field to module.json.
+%   'Author' (default ''): when non-empty, add an "authors" field to module.json.
 %   'License' (default 'LGPL-3.0-or-later'): SPDX license id written to
 %           module.json and the generated file-header SPDX lines.
 %   'Description' (default the template text): the module.json "description".

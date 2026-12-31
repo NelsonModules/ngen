@@ -196,7 +196,10 @@ function meta = ngen_doctor_hygiene_meta(manifest)
     if isfield(manifest, 'license') && ~isempty(manifest.license)
       meta.License = char(manifest.license);
     end
-    if isfield(manifest, 'author') && ~isempty(manifest.author)
+    if isfield(manifest, 'authors') && ~isempty(manifest.authors)
+      authors = cellstr(manifest.authors);
+      meta.Author = authors{1};
+    elseif isfield(manifest, 'author') && ~isempty(manifest.author)
       meta.Author = char(manifest.author);
     end
     if isfield(manifest, 'version') && ~isempty(manifest.version)

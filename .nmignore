@@ -1,0 +1,10 @@
+# Kept OUT of the installable package (.nmz), on top of nmm built-in excludes
+# (.git/, build/, bin/, CMake artifacts, editor and OS noise).
+.github/
+.editorconfig
+.nmignore
+nelson-format.json
+dist/
+
+# Help XML sources: only the compiled help/*.nhz ships.
+help/**/*.xml

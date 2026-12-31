@@ -8,29 +8,30 @@
 % LICENCE_BLOCK_END
 %=============================================================================
 if ~ismodule('ngen'), addpath([fileparts(mfilename('fullpathext')), '/../functions']); end
+addpath([fileparts(mfilename('fullpathext')), '/helpers']);
 %=============================================================================
 destParent = [tempdir(), 'test_ngen_', createGUID()];
 try
   mkdir(destParent);
 
   % Invalid NAME (not a valid identifier).
-  asserts.checkerror('ngen.module(''1bad'', destParent)', ...
-    'NAME must be a valid identifier ([A-Za-z_][A-Za-z0-9_]*).');
-  asserts.checkerror('ngen.blocklib(''bad-name'', destParent)', ...
-    'NAME must be a valid identifier ([A-Za-z_][A-Za-z0-9_]*).');
+  ngen_assert_error_id('ngen.module(''1bad'', destParent)', ...
+    'ngen:invalidNameNameValidIdentifierZa');
+  ngen_assert_error_id('ngen.blocklib(''bad-name'', destParent)', ...
+    'ngen:invalidNameNameValidIdentifierZa');
 
   % DESTINATION does not exist.
-  asserts.checkerror('ngen.module(''ok'', [destParent, ''/does_not_exist''])', ...
-    'an existing directory expected.');
+  ngen_assert_error_id('ngen.module(''ok'', [destParent, ''/does_not_exist''])', ...
+    'ngen:existingDirectoryExpected');
 
   % Invalid Kind.
-  asserts.checkerror('ngen.module(''ok'', destParent, ''Kind'', ''nope'')', ...
-    'Kind must be ''macro'' or ''builtin''.');
+  ngen_assert_error_id('ngen.module(''ok'', destParent, ''Kind'', ''nope'')', ...
+    'ngen:invalidKind');
 
   % Target already exists -> must not overwrite.
   ngen.module('dup', destParent);
-  asserts.checkerror('ngen.module(''dup'', destParent)', ...
-    'target already exists (will not overwrite).');
+  ngen_assert_error_id('ngen.module(''dup'', destParent)', ...
+    'ngen:targetAlreadyExistsTargetAlreadyExistsWill');
 
   rmdir(destParent, 's');
 catch ex
