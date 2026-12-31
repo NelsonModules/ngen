@@ -7,7 +7,7 @@ All notable changes to the `ngen` module are documented in this file.
 ### Added
 
 - GitHub Actions workflow (`.github/workflows/tests.yml`): builds, tests and packages
-  `ngen` on Ubuntu 26.04 with the Nelson snap, and publishes the `.nmz` package
+  `ngen` on Ubuntu 26.04 with the Nelson 2.0.0 `.deb` package, and publishes the `.nmz` package
   as an artifact.
 
 ### Fixed
