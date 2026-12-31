@@ -88,7 +88,7 @@ try
     res = ngen.cblocks([extDir, '/mathblocks.h'], NAME, dest, ...
       'Library', staticLib, 'IncludeDir', extDir, 'Build', true);
   catch ex
-    if strcmp(ex.identifier, 'ngen:toolchainNotFound')
+    if startsWith(ex.identifier, 'ngen:toolchainNotFound')
       disp('skipped: Nelson SDK import libraries not available for the build.');
       rmdir(root, 's');
       return
@@ -105,9 +105,9 @@ try
   resultFile = [root, '/result.txt'];
   childScript = [root, '/run_sim.m'];
   ngen_cbdemo_write_child_sim(childScript, resultFile, dest);
-  exe = [strrep(nelsonroot(), '\', '/'), '/bin/x64/nelson-cli.exe'];
-  if ~isfile(exe)
-    exe = [strrep(nelsonroot(), '\', '/'), '/bin/x64/nelson-cli'];
+  exe = [strrep(modulepath('nelson', 'bin'), '\', '/'), '/nelson-cli'];
+  if ispc()
+    exe = [exe, '.exe'];
   end
   [sc, oc] = system(['"', exe, '" --nogui --quiet --file "', childScript, '"']);
   if sc ~= 0 || ~isfile(resultFile)

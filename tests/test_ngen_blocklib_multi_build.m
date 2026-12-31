@@ -54,10 +54,9 @@ try
   childScript = [parent, '/run_scale_sim.m'];
   ngen_write_child_sim(childScript, NAME, resultFile, parent);
 
-  root = ngen_fwd(nelsonroot());
-  exe = [root, '/bin/x64/nelson-cli.exe'];
-  if ~isfile(exe)
-    exe = [root, '/bin/x64/nelson-cli'];
+  exe = [ngen_fwd(modulepath('nelson', 'bin')), '/nelson-cli'];
+  if ispc()
+    exe = [exe, '.exe'];
   end
   ngen_run(['"', exe, '" --nogui --quiet --file "', childScript, '"'], 'child simulation');
 

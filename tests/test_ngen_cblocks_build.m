@@ -87,10 +87,9 @@ try
   childScript = [parent, '/run_dbl_sim.m'];
   ngen_cb_write_child_sim(childScript, resultFile, dest);
 
-  root = ngen_fwd(nelsonroot());
-  exe = [root, '/bin/x64/nelson-cli.exe'];
-  if ~isfile(exe)
-    exe = [root, '/bin/x64/nelson-cli'];
+  exe = [ngen_fwd(modulepath('nelson', 'bin')), '/nelson-cli'];
+  if ispc()
+    exe = [exe, '.exe'];
   end
   ngen_cb_run(['"', exe, '" --nogui --quiet --file "', childScript, '"'], 'child simulation');
 

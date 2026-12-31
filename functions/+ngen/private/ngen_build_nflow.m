@@ -16,13 +16,18 @@
 %   Raises ngen:toolchainNotFound when the nflow_blocks import library is
 %   absent, so callers (and tests) can skip.
 function artifacts = ngen_build_nflow(moduleDir, cmakeExe, root)
-  implib = [root, '/bin/x64/', ngen_import_lib_name('Nflow_blocks')];
+  % Ask Nelson for the SDK: installed Linux/macOS layouts differ from the source tree.
+  libs = dlgetnflowlibraries();
+  [libDir, ~, ~] = fileparts(libs{1});
+  implib = strrep([libDir, '/', ngen_import_lib_name('Nflow_blocks')], '\', '/');
+  includeDirs = strrep(strjoin(dlgetnflowincludes(), ';'), '\', '/');
   if ~isfile(implib)
     error('ngen:toolchainNotFoundNflowBlocksImportLibrary', 'nflow_blocks import library not found (%s); cannot build an nflow plugin. Build Nelson first.', implib);
   end
   buildDir = [moduleDir, '/build'];
   cfg = ['"', cmakeExe, '" -S "', moduleDir, '" -B "', buildDir, ...
-    '" -DNELSON_ROOT="', root, '"'];
+    '" -DNELSON_ROOT="', root, '" -DNELSON_NFLOW_LIBRARY="', implib, ...
+    '" -DNELSON_INCLUDE_DIRS="', includeDirs, '"'];
   if ispc()
     cfg = [cfg, ' -A x64'];
   end

@@ -12,6 +12,10 @@ All notable changes to the `ngen` module are documented in this file.
 
 ### Fixed
 
+- nflow block plugins build against an installed Nelson (`.deb` layout): the
+  library and include paths now come from `dlgetnflowlibraries` and
+  `dlgetnflowincludes`, and child processes are started from
+  `modulepath('nelson', 'bin')`.
 - Scaffolded `module.json` files now declare the author in an `authors` array, the
   field read by `nmm` (`ngen.module`, `ngen.newmodule`). `ngen.doctor` reads
   `authors` too, and `ngen`'s own `module.json` uses it.
