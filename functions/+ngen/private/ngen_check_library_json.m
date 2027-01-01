@@ -11,7 +11,8 @@
 %   Validate an nflow block-library manifest (library.json) against the nflow
 %   schema. Required top-level fields: id, title, version, format, and one of
 %   native (a plugin name) or builtin (true). Each entry of blocks[] must carry
-%   type, label, phases (non-empty) and at least one port (inputs or outputs).
+%   type, label and phases (non-empty). Ports (inputs, outputs) are optional:
+%   nflow accepts blocks without any (comment, DataStoreMemory, Ground...).
 %   Returns cellstr ERRORS and WARNINGS; ERRORS empty means the manifest is
 %   schema-valid.
 function [errors, warnings] = ngen_check_library_json(jsonPath)
@@ -69,11 +70,6 @@ function [errors, warnings] = ngen_check_library_json(jsonPath)
     end
     if ~isfield(b, 'phases') || isempty(b.phases)
       errors{end + 1} = [tag, ': missing required non-empty field "phases".'];
-    end
-    hasIn = isfield(b, 'inputs') && ~isempty(b.inputs);
-    hasOut = isfield(b, 'outputs') && ~isempty(b.outputs);
-    if ~hasIn && ~hasOut
-      errors{end + 1} = [tag, ': no ports (at least one of "inputs" or "outputs" is required).'];
     end
   end
 end

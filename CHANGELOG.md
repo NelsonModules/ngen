@@ -2,6 +2,13 @@
 
 All notable changes to the `ngen` module are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- `ngen.doctor` no longer reports a block without inputs or outputs in `library.json`
+  as an error: nflow accepts such blocks.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added
